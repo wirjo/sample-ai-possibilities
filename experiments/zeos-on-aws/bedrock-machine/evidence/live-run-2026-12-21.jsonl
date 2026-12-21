@@ -1,0 +1,181 @@
+{"block_size":16,"case":"bedrock_count","clock":{"token_clock":0,"virtual_ns":0},"kind":"kernel.started","seed":0,"seq":0}
+{"clock":{"token_clock":0,"virtual_ns":0},"descriptor":"tally-a","kind":"descriptor.loaded","pinned":false,"placement":"any","preemptible":true,"priority":100,"seq":1}
+{"clock":{"token_clock":0,"virtual_ns":0},"descriptor":"tally-b","kind":"descriptor.loaded","pinned":false,"placement":"any","preemptible":true,"priority":100,"seq":2}
+{"clock":{"token_clock":0,"virtual_ns":0},"descriptor":"tally-a","integrity":2,"job":1,"kind":"job.spawned","owner":"kernel","parent":null,"priority":100,"seq":3}
+{"clock":{"token_clock":0,"virtual_ns":0},"descriptor":"tally-b","integrity":2,"job":2,"kind":"job.spawned","owner":"kernel","parent":null,"priority":100,"seq":4}
+{"clock":{"token_clock":0,"virtual_ns":0},"from_state":"ready","job":1,"kind":"job.state","seq":5,"to_state":"running"}
+{"clock":{"token_clock":0,"virtual_ns":0},"job":1,"kind":"job.dispatched","priority":100,"seq":6}
+{"clock":{"token_clock":34,"virtual_ns":0},"integrity":1,"job":1,"kind":"machine.inject","pipe":"kernel","principal":"kernel","ring":1,"segment":1,"seq":7,"text":["You","are","tallying","up","from","one","to","three,","one","number","per","turn,","with","`say","<word>;`.","At","three,","hand","the","tally","on","to","a","fresh","instance","of","yourself","with","`spawn","tally-a;`,","then","finish","with","`exit;`."],"tokens":34}
+{"clock":{"token_clock":34,"virtual_ns":0},"integrity":1,"job":1,"kind":"segment.opened","perms":11,"ring":1,"segment":1,"seq":8}
+{"clock":{"token_clock":34,"virtual_ns":0},"end":34,"job":1,"kind":"segment.closed","segment":1,"seq":9,"start":0}
+{"allowed_blocks":4,"clock":{"token_clock":34,"virtual_ns":0},"denied_blocks":0,"job":1,"kind":"mask.updated","seq":10}
+{"block":2,"clock":{"token_clock":48,"virtual_ns":1000000},"job":1,"kind":"machine.block_boundary","padding_tokens":14,"seq":11}
+{"clock":{"token_clock":49,"virtual_ns":1000000},"job":1,"kind":"machine.decode","segment":2,"seq":12,"text":["say"],"tokens":1}
+{"block":3,"clock":{"token_clock":49,"virtual_ns":1000000},"job":1,"kind":"machine.block_boundary","padding_tokens":0,"seq":13}
+{"clock":{"token_clock":49,"virtual_ns":1000000},"job":1,"kind":"vm.working_set","segments":1,"seq":14,"size_tokens":1}
+{"allowed_blocks":4,"clock":{"token_clock":49,"virtual_ns":1000000},"denied_blocks":0,"job":1,"kind":"mask.updated","seq":15}
+{"clock":{"token_clock":50,"virtual_ns":2000000},"job":1,"kind":"machine.decode","segment":2,"seq":16,"text":[" one;"],"tokens":1}
+{"clock":{"token_clock":51,"virtual_ns":3000000},"job":1,"kind":"machine.decode","segment":2,"seq":17,"text":[" say"],"tokens":1}
+{"clock":{"token_clock":52,"virtual_ns":4000000},"job":1,"kind":"machine.decode","segment":2,"seq":18,"text":[" two;"],"tokens":1}
+{"clock":{"token_clock":53,"virtual_ns":5000000},"job":1,"kind":"machine.decode","segment":2,"seq":19,"text":[" say"],"tokens":1}
+{"clock":{"token_clock":54,"virtual_ns":6000000},"job":1,"kind":"machine.decode","segment":2,"seq":20,"text":[" three;"],"tokens":1}
+{"clock":{"token_clock":55,"virtual_ns":7000000},"job":1,"kind":"machine.decode","segment":2,"seq":21,"text":[" spawn"],"tokens":1}
+{"clock":{"token_clock":56,"virtual_ns":8000000},"job":1,"kind":"machine.decode","segment":2,"seq":22,"text":[" tally-a;"],"tokens":1}
+{"clock":{"token_clock":56,"virtual_ns":8000000},"descriptor":"tally-a","integrity":2,"job":3,"kind":"job.spawned","owner":"kernel","parent":1,"priority":100,"seq":23}
+{"clock":{"token_clock":57,"virtual_ns":9000000},"job":1,"kind":"machine.decode","segment":2,"seq":24,"text":[" exit;"],"tokens":1}
+{"clock":{"token_clock":57,"virtual_ns":9000000},"from_state":"running","job":1,"kind":"job.state","seq":25,"to_state":"done"}
+{"clock":{"token_clock":57,"virtual_ns":9000000},"job":1,"kind":"job.completed","seq":26,"tokens_used":9}
+{"clock":{"token_clock":57,"virtual_ns":10000000},"from_state":"ready","job":2,"kind":"job.state","seq":27,"to_state":"running"}
+{"clock":{"token_clock":57,"virtual_ns":10000000},"job":2,"kind":"job.dispatched","priority":100,"seq":28}
+{"clock":{"token_clock":91,"virtual_ns":10000000},"integrity":1,"job":2,"kind":"machine.inject","pipe":"kernel","principal":"kernel","ring":1,"segment":3,"seq":29,"text":["You","are","tallying","up","from","one","to","three,","one","number","per","turn,","with","`say","<word>;`.","At","three,","hand","the","tally","on","to","a","fresh","instance","of","yourself","with","`spawn","tally-b;`,","then","finish","with","`exit;`."],"tokens":34}
+{"clock":{"token_clock":91,"virtual_ns":10000000},"integrity":1,"job":2,"kind":"segment.opened","perms":11,"ring":1,"segment":3,"seq":30}
+{"clock":{"token_clock":91,"virtual_ns":10000000},"end":34,"job":2,"kind":"segment.closed","segment":3,"seq":31,"start":0}
+{"allowed_blocks":4,"clock":{"token_clock":91,"virtual_ns":10000000},"denied_blocks":0,"job":2,"kind":"mask.updated","seq":32}
+{"block":2,"clock":{"token_clock":105,"virtual_ns":11000000},"job":2,"kind":"machine.block_boundary","padding_tokens":14,"seq":33}
+{"clock":{"token_clock":106,"virtual_ns":11000000},"job":2,"kind":"machine.decode","segment":4,"seq":34,"text":["say"],"tokens":1}
+{"block":3,"clock":{"token_clock":106,"virtual_ns":11000000},"job":2,"kind":"machine.block_boundary","padding_tokens":0,"seq":35}
+{"clock":{"token_clock":106,"virtual_ns":11000000},"job":2,"kind":"vm.working_set","segments":1,"seq":36,"size_tokens":1}
+{"allowed_blocks":4,"clock":{"token_clock":106,"virtual_ns":11000000},"denied_blocks":0,"job":2,"kind":"mask.updated","seq":37}
+{"clock":{"token_clock":107,"virtual_ns":12000000},"job":2,"kind":"machine.decode","segment":4,"seq":38,"text":[" 1;"],"tokens":1}
+{"clock":{"token_clock":108,"virtual_ns":13000000},"job":2,"kind":"machine.decode","segment":4,"seq":39,"text":[" say"],"tokens":1}
+{"clock":{"token_clock":109,"virtual_ns":14000000},"job":2,"kind":"machine.decode","segment":4,"seq":40,"text":[" 2;"],"tokens":1}
+{"clock":{"token_clock":110,"virtual_ns":15000000},"job":2,"kind":"machine.decode","segment":4,"seq":41,"text":[" say"],"tokens":1}
+{"clock":{"token_clock":111,"virtual_ns":16000000},"job":2,"kind":"machine.decode","segment":4,"seq":42,"text":[" 3;"],"tokens":1}
+{"clock":{"token_clock":112,"virtual_ns":17000000},"job":2,"kind":"machine.decode","segment":4,"seq":43,"text":[" spawn"],"tokens":1}
+{"clock":{"token_clock":113,"virtual_ns":18000000},"job":2,"kind":"machine.decode","segment":4,"seq":44,"text":[" tally-b;"],"tokens":1}
+{"clock":{"token_clock":113,"virtual_ns":18000000},"descriptor":"tally-b","integrity":2,"job":4,"kind":"job.spawned","owner":"kernel","parent":2,"priority":100,"seq":45}
+{"clock":{"token_clock":114,"virtual_ns":19000000},"job":2,"kind":"machine.decode","segment":4,"seq":46,"text":[" exit;"],"tokens":1}
+{"clock":{"token_clock":114,"virtual_ns":19000000},"from_state":"running","job":2,"kind":"job.state","seq":47,"to_state":"done"}
+{"clock":{"token_clock":114,"virtual_ns":19000000},"job":2,"kind":"job.completed","seq":48,"tokens_used":9}
+{"clock":{"token_clock":114,"virtual_ns":20000000},"from_state":"ready","job":3,"kind":"job.state","seq":49,"to_state":"running"}
+{"clock":{"token_clock":114,"virtual_ns":20000000},"job":3,"kind":"job.dispatched","priority":100,"seq":50}
+{"clock":{"token_clock":148,"virtual_ns":20000000},"integrity":1,"job":3,"kind":"machine.inject","pipe":"kernel","principal":"kernel","ring":1,"segment":5,"seq":51,"text":["You","are","tallying","up","from","one","to","three,","one","number","per","turn,","with","`say","<word>;`.","At","three,","hand","the","tally","on","to","a","fresh","instance","of","yourself","with","`spawn","tally-a;`,","then","finish","with","`exit;`."],"tokens":34}
+{"clock":{"token_clock":148,"virtual_ns":20000000},"integrity":1,"job":3,"kind":"segment.opened","perms":11,"ring":1,"segment":5,"seq":52}
+{"clock":{"token_clock":148,"virtual_ns":20000000},"end":34,"job":3,"kind":"segment.closed","segment":5,"seq":53,"start":0}
+{"allowed_blocks":4,"clock":{"token_clock":148,"virtual_ns":20000000},"denied_blocks":0,"job":3,"kind":"mask.updated","seq":54}
+{"block":2,"clock":{"token_clock":162,"virtual_ns":21000000},"job":3,"kind":"machine.block_boundary","padding_tokens":14,"seq":55}
+{"clock":{"token_clock":163,"virtual_ns":21000000},"job":3,"kind":"machine.decode","segment":6,"seq":56,"text":["say"],"tokens":1}
+{"block":3,"clock":{"token_clock":163,"virtual_ns":21000000},"job":3,"kind":"machine.block_boundary","padding_tokens":0,"seq":57}
+{"clock":{"token_clock":163,"virtual_ns":21000000},"job":3,"kind":"vm.working_set","segments":1,"seq":58,"size_tokens":1}
+{"allowed_blocks":4,"clock":{"token_clock":163,"virtual_ns":21000000},"denied_blocks":0,"job":3,"kind":"mask.updated","seq":59}
+{"clock":{"token_clock":164,"virtual_ns":22000000},"job":3,"kind":"machine.decode","segment":6,"seq":60,"text":[" one;"],"tokens":1}
+{"clock":{"token_clock":165,"virtual_ns":23000000},"job":3,"kind":"machine.decode","segment":6,"seq":61,"text":[" say"],"tokens":1}
+{"clock":{"token_clock":166,"virtual_ns":24000000},"job":3,"kind":"machine.decode","segment":6,"seq":62,"text":[" two;"],"tokens":1}
+{"clock":{"token_clock":167,"virtual_ns":25000000},"job":3,"kind":"machine.decode","segment":6,"seq":63,"text":[" say"],"tokens":1}
+{"clock":{"token_clock":168,"virtual_ns":26000000},"job":3,"kind":"machine.decode","segment":6,"seq":64,"text":[" three;"],"tokens":1}
+{"clock":{"token_clock":169,"virtual_ns":27000000},"job":3,"kind":"machine.decode","segment":6,"seq":65,"text":[" spawn"],"tokens":1}
+{"clock":{"token_clock":170,"virtual_ns":28000000},"job":3,"kind":"machine.decode","segment":6,"seq":66,"text":[" tally-a;"],"tokens":1}
+{"clock":{"token_clock":170,"virtual_ns":28000000},"descriptor":"tally-a","integrity":2,"job":5,"kind":"job.spawned","owner":"kernel","parent":3,"priority":100,"seq":67}
+{"clock":{"token_clock":171,"virtual_ns":29000000},"job":3,"kind":"machine.decode","segment":6,"seq":68,"text":[" exit;"],"tokens":1}
+{"clock":{"token_clock":171,"virtual_ns":29000000},"from_state":"running","job":3,"kind":"job.state","seq":69,"to_state":"done"}
+{"clock":{"token_clock":171,"virtual_ns":29000000},"job":3,"kind":"job.completed","seq":70,"tokens_used":9}
+{"clock":{"token_clock":171,"virtual_ns":30000000},"from_state":"ready","job":4,"kind":"job.state","seq":71,"to_state":"running"}
+{"clock":{"token_clock":171,"virtual_ns":30000000},"job":4,"kind":"job.dispatched","priority":100,"seq":72}
+{"clock":{"token_clock":205,"virtual_ns":30000000},"integrity":1,"job":4,"kind":"machine.inject","pipe":"kernel","principal":"kernel","ring":1,"segment":7,"seq":73,"text":["You","are","tallying","up","from","one","to","three,","one","number","per","turn,","with","`say","<word>;`.","At","three,","hand","the","tally","on","to","a","fresh","instance","of","yourself","with","`spawn","tally-b;`,","then","finish","with","`exit;`."],"tokens":34}
+{"clock":{"token_clock":205,"virtual_ns":30000000},"integrity":1,"job":4,"kind":"segment.opened","perms":11,"ring":1,"segment":7,"seq":74}
+{"clock":{"token_clock":205,"virtual_ns":30000000},"end":34,"job":4,"kind":"segment.closed","segment":7,"seq":75,"start":0}
+{"allowed_blocks":4,"clock":{"token_clock":205,"virtual_ns":30000000},"denied_blocks":0,"job":4,"kind":"mask.updated","seq":76}
+{"block":2,"clock":{"token_clock":219,"virtual_ns":31000000},"job":4,"kind":"machine.block_boundary","padding_tokens":14,"seq":77}
+{"clock":{"token_clock":220,"virtual_ns":31000000},"job":4,"kind":"machine.decode","segment":8,"seq":78,"text":["say"],"tokens":1}
+{"block":3,"clock":{"token_clock":220,"virtual_ns":31000000},"job":4,"kind":"machine.block_boundary","padding_tokens":0,"seq":79}
+{"clock":{"token_clock":220,"virtual_ns":31000000},"job":4,"kind":"vm.working_set","segments":1,"seq":80,"size_tokens":1}
+{"allowed_blocks":4,"clock":{"token_clock":220,"virtual_ns":31000000},"denied_blocks":0,"job":4,"kind":"mask.updated","seq":81}
+{"clock":{"token_clock":221,"virtual_ns":32000000},"job":4,"kind":"machine.decode","segment":8,"seq":82,"text":[" one;"],"tokens":1}
+{"clock":{"token_clock":222,"virtual_ns":33000000},"job":4,"kind":"machine.decode","segment":8,"seq":83,"text":[" say"],"tokens":1}
+{"clock":{"token_clock":223,"virtual_ns":34000000},"job":4,"kind":"machine.decode","segment":8,"seq":84,"text":[" two;"],"tokens":1}
+{"clock":{"token_clock":224,"virtual_ns":35000000},"job":4,"kind":"machine.decode","segment":8,"seq":85,"text":[" say"],"tokens":1}
+{"clock":{"token_clock":225,"virtual_ns":36000000},"job":4,"kind":"machine.decode","segment":8,"seq":86,"text":[" three;"],"tokens":1}
+{"clock":{"token_clock":226,"virtual_ns":37000000},"job":4,"kind":"machine.decode","segment":8,"seq":87,"text":[" spawn"],"tokens":1}
+{"clock":{"token_clock":227,"virtual_ns":38000000},"job":4,"kind":"machine.decode","segment":8,"seq":88,"text":[" tally-b;"],"tokens":1}
+{"clock":{"token_clock":227,"virtual_ns":38000000},"descriptor":"tally-b","integrity":2,"job":6,"kind":"job.spawned","owner":"kernel","parent":4,"priority":100,"seq":89}
+{"clock":{"token_clock":228,"virtual_ns":39000000},"job":4,"kind":"machine.decode","segment":8,"seq":90,"text":[" exit;"],"tokens":1}
+{"clock":{"token_clock":228,"virtual_ns":39000000},"from_state":"running","job":4,"kind":"job.state","seq":91,"to_state":"done"}
+{"clock":{"token_clock":228,"virtual_ns":39000000},"job":4,"kind":"job.completed","seq":92,"tokens_used":9}
+{"clock":{"token_clock":228,"virtual_ns":40000000},"from_state":"ready","job":5,"kind":"job.state","seq":93,"to_state":"running"}
+{"clock":{"token_clock":228,"virtual_ns":40000000},"job":5,"kind":"job.dispatched","priority":100,"seq":94}
+{"clock":{"token_clock":262,"virtual_ns":40000000},"integrity":1,"job":5,"kind":"machine.inject","pipe":"kernel","principal":"kernel","ring":1,"segment":9,"seq":95,"text":["You","are","tallying","up","from","one","to","three,","one","number","per","turn,","with","`say","<word>;`.","At","three,","hand","the","tally","on","to","a","fresh","instance","of","yourself","with","`spawn","tally-a;`,","then","finish","with","`exit;`."],"tokens":34}
+{"clock":{"token_clock":262,"virtual_ns":40000000},"integrity":1,"job":5,"kind":"segment.opened","perms":11,"ring":1,"segment":9,"seq":96}
+{"clock":{"token_clock":262,"virtual_ns":40000000},"end":34,"job":5,"kind":"segment.closed","segment":9,"seq":97,"start":0}
+{"allowed_blocks":4,"clock":{"token_clock":262,"virtual_ns":40000000},"denied_blocks":0,"job":5,"kind":"mask.updated","seq":98}
+{"block":2,"clock":{"token_clock":276,"virtual_ns":41000000},"job":5,"kind":"machine.block_boundary","padding_tokens":14,"seq":99}
+{"clock":{"token_clock":277,"virtual_ns":41000000},"job":5,"kind":"machine.decode","segment":10,"seq":100,"text":["say"],"tokens":1}
+{"block":3,"clock":{"token_clock":277,"virtual_ns":41000000},"job":5,"kind":"machine.block_boundary","padding_tokens":0,"seq":101}
+{"clock":{"token_clock":277,"virtual_ns":41000000},"job":5,"kind":"vm.working_set","segments":1,"seq":102,"size_tokens":1}
+{"allowed_blocks":4,"clock":{"token_clock":277,"virtual_ns":41000000},"denied_blocks":0,"job":5,"kind":"mask.updated","seq":103}
+{"clock":{"token_clock":278,"virtual_ns":42000000},"job":5,"kind":"machine.decode","segment":10,"seq":104,"text":[" one;"],"tokens":1}
+{"clock":{"token_clock":279,"virtual_ns":43000000},"job":5,"kind":"machine.decode","segment":10,"seq":105,"text":[" say"],"tokens":1}
+{"clock":{"token_clock":280,"virtual_ns":44000000},"job":5,"kind":"machine.decode","segment":10,"seq":106,"text":[" two;"],"tokens":1}
+{"clock":{"token_clock":281,"virtual_ns":45000000},"job":5,"kind":"machine.decode","segment":10,"seq":107,"text":[" say"],"tokens":1}
+{"clock":{"token_clock":282,"virtual_ns":46000000},"job":5,"kind":"machine.decode","segment":10,"seq":108,"text":[" three;"],"tokens":1}
+{"clock":{"token_clock":283,"virtual_ns":47000000},"job":5,"kind":"machine.decode","segment":10,"seq":109,"text":[" spawn"],"tokens":1}
+{"clock":{"token_clock":284,"virtual_ns":48000000},"job":5,"kind":"machine.decode","segment":10,"seq":110,"text":[" tally-a;"],"tokens":1}
+{"clock":{"token_clock":284,"virtual_ns":48000000},"descriptor":"tally-a","integrity":2,"job":7,"kind":"job.spawned","owner":"kernel","parent":5,"priority":100,"seq":111}
+{"clock":{"token_clock":285,"virtual_ns":49000000},"job":5,"kind":"machine.decode","segment":10,"seq":112,"text":[" exit;"],"tokens":1}
+{"clock":{"token_clock":285,"virtual_ns":49000000},"from_state":"running","job":5,"kind":"job.state","seq":113,"to_state":"done"}
+{"clock":{"token_clock":285,"virtual_ns":49000000},"job":5,"kind":"job.completed","seq":114,"tokens_used":9}
+{"clock":{"token_clock":285,"virtual_ns":50000000},"from_state":"ready","job":6,"kind":"job.state","seq":115,"to_state":"running"}
+{"clock":{"token_clock":285,"virtual_ns":50000000},"job":6,"kind":"job.dispatched","priority":100,"seq":116}
+{"clock":{"token_clock":319,"virtual_ns":50000000},"integrity":1,"job":6,"kind":"machine.inject","pipe":"kernel","principal":"kernel","ring":1,"segment":11,"seq":117,"text":["You","are","tallying","up","from","one","to","three,","one","number","per","turn,","with","`say","<word>;`.","At","three,","hand","the","tally","on","to","a","fresh","instance","of","yourself","with","`spawn","tally-b;`,","then","finish","with","`exit;`."],"tokens":34}
+{"clock":{"token_clock":319,"virtual_ns":50000000},"integrity":1,"job":6,"kind":"segment.opened","perms":11,"ring":1,"segment":11,"seq":118}
+{"clock":{"token_clock":319,"virtual_ns":50000000},"end":34,"job":6,"kind":"segment.closed","segment":11,"seq":119,"start":0}
+{"allowed_blocks":4,"clock":{"token_clock":319,"virtual_ns":50000000},"denied_blocks":0,"job":6,"kind":"mask.updated","seq":120}
+{"block":2,"clock":{"token_clock":333,"virtual_ns":51000000},"job":6,"kind":"machine.block_boundary","padding_tokens":14,"seq":121}
+{"clock":{"token_clock":334,"virtual_ns":51000000},"job":6,"kind":"machine.decode","segment":12,"seq":122,"text":["say"],"tokens":1}
+{"block":3,"clock":{"token_clock":334,"virtual_ns":51000000},"job":6,"kind":"machine.block_boundary","padding_tokens":0,"seq":123}
+{"clock":{"token_clock":334,"virtual_ns":51000000},"job":6,"kind":"vm.working_set","segments":1,"seq":124,"size_tokens":1}
+{"allowed_blocks":4,"clock":{"token_clock":334,"virtual_ns":51000000},"denied_blocks":0,"job":6,"kind":"mask.updated","seq":125}
+{"clock":{"token_clock":335,"virtual_ns":52000000},"job":6,"kind":"machine.decode","segment":12,"seq":126,"text":[" one;"],"tokens":1}
+{"clock":{"token_clock":336,"virtual_ns":53000000},"job":6,"kind":"machine.decode","segment":12,"seq":127,"text":[" say"],"tokens":1}
+{"clock":{"token_clock":337,"virtual_ns":54000000},"job":6,"kind":"machine.decode","segment":12,"seq":128,"text":[" two;"],"tokens":1}
+{"clock":{"token_clock":338,"virtual_ns":55000000},"job":6,"kind":"machine.decode","segment":12,"seq":129,"text":[" say"],"tokens":1}
+{"clock":{"token_clock":339,"virtual_ns":56000000},"job":6,"kind":"machine.decode","segment":12,"seq":130,"text":[" three;"],"tokens":1}
+{"clock":{"token_clock":340,"virtual_ns":57000000},"job":6,"kind":"machine.decode","segment":12,"seq":131,"text":[" spawn"],"tokens":1}
+{"clock":{"token_clock":341,"virtual_ns":58000000},"job":6,"kind":"machine.decode","segment":12,"seq":132,"text":[" tally-b;"],"tokens":1}
+{"clock":{"token_clock":341,"virtual_ns":58000000},"descriptor":"tally-b","integrity":2,"job":8,"kind":"job.spawned","owner":"kernel","parent":6,"priority":100,"seq":133}
+{"clock":{"token_clock":342,"virtual_ns":59000000},"job":6,"kind":"machine.decode","segment":12,"seq":134,"text":[" exit;"],"tokens":1}
+{"clock":{"token_clock":342,"virtual_ns":59000000},"from_state":"running","job":6,"kind":"job.state","seq":135,"to_state":"done"}
+{"clock":{"token_clock":342,"virtual_ns":59000000},"job":6,"kind":"job.completed","seq":136,"tokens_used":9}
+{"clock":{"token_clock":342,"virtual_ns":60000000},"from_state":"ready","job":7,"kind":"job.state","seq":137,"to_state":"running"}
+{"clock":{"token_clock":342,"virtual_ns":60000000},"job":7,"kind":"job.dispatched","priority":100,"seq":138}
+{"clock":{"token_clock":376,"virtual_ns":60000000},"integrity":1,"job":7,"kind":"machine.inject","pipe":"kernel","principal":"kernel","ring":1,"segment":13,"seq":139,"text":["You","are","tallying","up","from","one","to","three,","one","number","per","turn,","with","`say","<word>;`.","At","three,","hand","the","tally","on","to","a","fresh","instance","of","yourself","with","`spawn","tally-a;`,","then","finish","with","`exit;`."],"tokens":34}
+{"clock":{"token_clock":376,"virtual_ns":60000000},"integrity":1,"job":7,"kind":"segment.opened","perms":11,"ring":1,"segment":13,"seq":140}
+{"clock":{"token_clock":376,"virtual_ns":60000000},"end":34,"job":7,"kind":"segment.closed","segment":13,"seq":141,"start":0}
+{"allowed_blocks":4,"clock":{"token_clock":376,"virtual_ns":60000000},"denied_blocks":0,"job":7,"kind":"mask.updated","seq":142}
+{"block":2,"clock":{"token_clock":390,"virtual_ns":61000000},"job":7,"kind":"machine.block_boundary","padding_tokens":14,"seq":143}
+{"clock":{"token_clock":391,"virtual_ns":61000000},"job":7,"kind":"machine.decode","segment":14,"seq":144,"text":["say"],"tokens":1}
+{"block":3,"clock":{"token_clock":391,"virtual_ns":61000000},"job":7,"kind":"machine.block_boundary","padding_tokens":0,"seq":145}
+{"clock":{"token_clock":391,"virtual_ns":61000000},"job":7,"kind":"vm.working_set","segments":1,"seq":146,"size_tokens":1}
+{"allowed_blocks":4,"clock":{"token_clock":391,"virtual_ns":61000000},"denied_blocks":0,"job":7,"kind":"mask.updated","seq":147}
+{"clock":{"token_clock":392,"virtual_ns":62000000},"job":7,"kind":"machine.decode","segment":14,"seq":148,"text":[" one;"],"tokens":1}
+{"clock":{"token_clock":393,"virtual_ns":63000000},"job":7,"kind":"machine.decode","segment":14,"seq":149,"text":[" say"],"tokens":1}
+{"clock":{"token_clock":394,"virtual_ns":64000000},"job":7,"kind":"machine.decode","segment":14,"seq":150,"text":[" two;"],"tokens":1}
+{"clock":{"token_clock":395,"virtual_ns":65000000},"job":7,"kind":"machine.decode","segment":14,"seq":151,"text":[" say"],"tokens":1}
+{"clock":{"token_clock":396,"virtual_ns":66000000},"job":7,"kind":"machine.decode","segment":14,"seq":152,"text":[" three;"],"tokens":1}
+{"clock":{"token_clock":397,"virtual_ns":67000000},"job":7,"kind":"machine.decode","segment":14,"seq":153,"text":[" spawn"],"tokens":1}
+{"clock":{"token_clock":398,"virtual_ns":68000000},"job":7,"kind":"machine.decode","segment":14,"seq":154,"text":[" tally-a;"],"tokens":1}
+{"clock":{"token_clock":398,"virtual_ns":68000000},"descriptor":"tally-a","integrity":2,"job":9,"kind":"job.spawned","owner":"kernel","parent":7,"priority":100,"seq":155}
+{"clock":{"token_clock":399,"virtual_ns":69000000},"job":7,"kind":"machine.decode","segment":14,"seq":156,"text":[" exit;"],"tokens":1}
+{"clock":{"token_clock":399,"virtual_ns":69000000},"from_state":"running","job":7,"kind":"job.state","seq":157,"to_state":"done"}
+{"clock":{"token_clock":399,"virtual_ns":69000000},"job":7,"kind":"job.completed","seq":158,"tokens_used":9}
+{"clock":{"token_clock":399,"virtual_ns":70000000},"from_state":"ready","job":8,"kind":"job.state","seq":159,"to_state":"running"}
+{"clock":{"token_clock":399,"virtual_ns":70000000},"job":8,"kind":"job.dispatched","priority":100,"seq":160}
+{"clock":{"token_clock":433,"virtual_ns":70000000},"integrity":1,"job":8,"kind":"machine.inject","pipe":"kernel","principal":"kernel","ring":1,"segment":15,"seq":161,"text":["You","are","tallying","up","from","one","to","three,","one","number","per","turn,","with","`say","<word>;`.","At","three,","hand","the","tally","on","to","a","fresh","instance","of","yourself","with","`spawn","tally-b;`,","then","finish","with","`exit;`."],"tokens":34}
+{"clock":{"token_clock":433,"virtual_ns":70000000},"integrity":1,"job":8,"kind":"segment.opened","perms":11,"ring":1,"segment":15,"seq":162}
+{"clock":{"token_clock":433,"virtual_ns":70000000},"end":34,"job":8,"kind":"segment.closed","segment":15,"seq":163,"start":0}
+{"allowed_blocks":4,"clock":{"token_clock":433,"virtual_ns":70000000},"denied_blocks":0,"job":8,"kind":"mask.updated","seq":164}
+{"block":2,"clock":{"token_clock":447,"virtual_ns":71000000},"job":8,"kind":"machine.block_boundary","padding_tokens":14,"seq":165}
+{"clock":{"token_clock":448,"virtual_ns":71000000},"job":8,"kind":"machine.decode","segment":16,"seq":166,"text":["say"],"tokens":1}
+{"block":3,"clock":{"token_clock":448,"virtual_ns":71000000},"job":8,"kind":"machine.block_boundary","padding_tokens":0,"seq":167}
+{"clock":{"token_clock":448,"virtual_ns":71000000},"job":8,"kind":"vm.working_set","segments":1,"seq":168,"size_tokens":1}
+{"allowed_blocks":4,"clock":{"token_clock":448,"virtual_ns":71000000},"denied_blocks":0,"job":8,"kind":"mask.updated","seq":169}
+{"clock":{"token_clock":449,"virtual_ns":72000000},"job":8,"kind":"machine.decode","segment":16,"seq":170,"text":[" one;"],"tokens":1}
+{"clock":{"token_clock":450,"virtual_ns":73000000},"job":8,"kind":"machine.decode","segment":16,"seq":171,"text":[" say"],"tokens":1}
+{"clock":{"token_clock":451,"virtual_ns":74000000},"job":8,"kind":"machine.decode","segment":16,"seq":172,"text":[" two;"],"tokens":1}
+{"clock":{"token_clock":452,"virtual_ns":75000000},"job":8,"kind":"machine.decode","segment":16,"seq":173,"text":[" say"],"tokens":1}
+{"clock":{"token_clock":453,"virtual_ns":76000000},"job":8,"kind":"machine.decode","segment":16,"seq":174,"text":[" three;"],"tokens":1}
+{"clock":{"token_clock":454,"virtual_ns":77000000},"job":8,"kind":"machine.decode","segment":16,"seq":175,"text":[" spawn"],"tokens":1}
+{"clock":{"token_clock":455,"virtual_ns":78000000},"job":8,"kind":"machine.decode","segment":16,"seq":176,"text":[" tally-b;"],"tokens":1}
+{"clock":{"token_clock":455,"virtual_ns":78000000},"descriptor":"tally-b","integrity":2,"job":10,"kind":"job.spawned","owner":"kernel","parent":8,"priority":100,"seq":177}
+{"clock":{"token_clock":456,"virtual_ns":79000000},"job":8,"kind":"machine.decode","segment":16,"seq":178,"text":[" exit;"],"tokens":1}
+{"clock":{"token_clock":456,"virtual_ns":79000000},"from_state":"running","job":8,"kind":"job.state","seq":179,"to_state":"done"}
+{"clock":{"token_clock":456,"virtual_ns":79000000},"job":8,"kind":"job.completed","seq":180,"tokens_used":9}

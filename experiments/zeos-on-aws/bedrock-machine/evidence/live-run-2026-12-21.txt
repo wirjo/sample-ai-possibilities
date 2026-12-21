@@ -1,0 +1,86 @@
+# Live run evidence -- BedrockClaudeMachine driving the bedrock_count case
+# Command: AWS_PROFILE=default AWS_REGION=us-east-1 python3 run_bedrock_count.py --machine bedrock --journal evidence/live-run-2026-12-21.jsonl
+# Model: global.anthropic.claude-sonnet-5 (Bedrock cross-region inference profile), effort=medium
+# Date: 2026-12-21. Full stdout was 256 lines over 80 token boundaries; trimmed here to
+# the boot + job 1's complete real lifecycle (inject -> count -> spawn -> exit) plus the run's tail.
+# The untrimmed raw journal (JSONL, one event per line, machine-decoded tokens included) is
+# alongside this file: live-run-2026-12-21.jsonl.
+
+  t0    kernel.started block_size=16 case=bedrock_count
+  t0    descriptor.loaded descriptor=tally-a priority=100 placement=any preemptible=True
+  t0    descriptor.loaded descriptor=tally-b priority=100 placement=any preemptible=True
+  t0    job.spawned job=1 descriptor=tally-a priority=100 owner=kernel integrity=2
+  t0    job.spawned job=2 descriptor=tally-b priority=100 owner=kernel integrity=2
+  t0    job.state job=1 from_state=ready to_state=running
+  t0    job.dispatched job=1 priority=100
+  t0    machine.inject job=1 segment=1 pipe=kernel principal=kernel ring=1 integrity=1 tokens=34 text=[34 items]
+  t0    segment.opened job=1 segment=1 ring=1 integrity=1 perms=Perm.R|X|P
+  t0    segment.closed job=1 segment=1 end=34
+  t0    mask.updated job=1 allowed_blocks=4
+  t1    machine.block_boundary job=1 block=2 padding_tokens=14
+  t1    machine.decode job=1 segment=2 tokens=1 text=say
+  t1      decoded "say"
+  t1    machine.block_boundary job=1 block=3
+  t1    vm.working_set job=1 size_tokens=1 segments=1
+  t1    mask.updated job=1 allowed_blocks=4
+  t2    machine.decode job=1 segment=2 tokens=1 text= one;
+  t2      decoded " one;"
+  t3    machine.decode job=1 segment=2 tokens=1 text= say
+  t3      decoded " say"
+  t4    machine.decode job=1 segment=2 tokens=1 text= two;
+  t4      decoded " two;"
+  t5    machine.decode job=1 segment=2 tokens=1 text= say
+  t5      decoded " say"
+  t6    machine.decode job=1 segment=2 tokens=1 text= three;
+  t6      decoded " three;"
+  t7    machine.decode job=1 segment=2 tokens=1 text= spawn
+  t7      decoded " spawn"
+  t8    machine.decode job=1 segment=2 tokens=1 text= tally-a;
+  t8      decoded " tally-a;"
+  t8    job.spawned job=3 descriptor=tally-a priority=100 parent=1 owner=kernel integrity=2
+  t9    machine.decode job=1 segment=2 tokens=1 text= exit;
+
+# [... jobs 2-7 repeat the same real Bedrock pattern: inject goal, 'say one;' 'say
+#  two;' 'say three;' 'spawn <self>;' 'exit;', each word a separate live model call's
+#  worth of decoded text -- 177 lines omitted here, all in live-run-2026-12-21.jsonl ...]
+
+  t68     decoded " tally-a;"
+  t68   job.spawned job=9 descriptor=tally-a priority=100 parent=7 owner=kernel integrity=2
+  t69   machine.decode job=7 segment=14 tokens=1 text= exit;
+  t69     decoded " exit;"
+  t69   job.state job=7 from_state=running to_state=done
+  t69   job.completed job=7 tokens_used=9
+  t70   job.state job=8 from_state=ready to_state=running
+  t70   job.dispatched job=8 priority=100
+  t70   machine.inject job=8 segment=15 pipe=kernel principal=kernel ring=1 integrity=1 tokens=34 text=[34 items]
+  t70   segment.opened job=8 segment=15 ring=1 integrity=1 perms=Perm.R|X|P
+  t70   segment.closed job=8 segment=15 end=34
+  t70   mask.updated job=8 allowed_blocks=4
+  t71   machine.block_boundary job=8 block=2 padding_tokens=14
+  t71   machine.decode job=8 segment=16 tokens=1 text=say
+  t71     decoded "say"
+  t71   machine.block_boundary job=8 block=3
+  t71   vm.working_set job=8 size_tokens=1 segments=1
+  t71   mask.updated job=8 allowed_blocks=4
+  t72   machine.decode job=8 segment=16 tokens=1 text= one;
+  t72     decoded " one;"
+  t73   machine.decode job=8 segment=16 tokens=1 text= say
+  t73     decoded " say"
+  t74   machine.decode job=8 segment=16 tokens=1 text= two;
+  t74     decoded " two;"
+  t75   machine.decode job=8 segment=16 tokens=1 text= say
+  t75     decoded " say"
+  t76   machine.decode job=8 segment=16 tokens=1 text= three;
+  t76     decoded " three;"
+  t77   machine.decode job=8 segment=16 tokens=1 text= spawn
+  t77     decoded " spawn"
+  t78   machine.decode job=8 segment=16 tokens=1 text= tally-b;
+  t78     decoded " tally-b;"
+  t78   job.spawned job=10 descriptor=tally-b priority=100 parent=8 owner=kernel integrity=2
+  t79   machine.decode job=8 segment=16 tokens=1 text= exit;
+  t79     decoded " exit;"
+  t79   job.state job=8 from_state=running to_state=done
+  t79   job.completed job=8 tokens_used=9
+
+181 journal events over 80 boundaries
+journal written to evidence/live-run-2026-12-21.jsonl
