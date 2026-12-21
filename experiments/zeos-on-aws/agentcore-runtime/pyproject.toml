@@ -1,0 +1,30 @@
+[project]
+name = "zeos-agentcore-runtime"
+version = "0.1.0"
+description = "ZEOS (a transformer operating system) packaged as an Amazon Bedrock AgentCore Runtime agent"
+readme = "README.md"
+requires-python = ">=3.12"
+license = "MIT-0"
+
+dependencies = [
+    "bedrock-agentcore>=1.17.0",
+    # ZEOS is AGPL-3.0-only and lives upstream; it is a pinned dependency here,
+    # never vendored. See README.md "Licensing" section.
+    "zeos @ git+https://github.com/metacognitionai/zeos.git@b912653b9f5aac84969bca43a152fb149b00dfb0",
+    # [bedrock] pulls in boto3/botocore for SigV4; powers the (now wired)
+    # machine="bedrock" seat. See src/zeos_agentcore/machines/bedrock_seam.py.
+    "anthropic[bedrock]>=0.60.0",
+]
+
+[dependency-groups]
+dev = [
+    "pytest>=8.0",
+    "httpx>=0.27",
+]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/zeos_agentcore"]

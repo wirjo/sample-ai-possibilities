@@ -1,0 +1,10 @@
+# Pinned, in case anything in this experiment installs from requirements.txt
+# instead of pyproject.toml (e.g. a Dockerfile RUN step, or AgentCore's own
+# direct-code-deploy packaging). Keep this in sync with pyproject.toml.
+bedrock-agentcore>=1.17.0
+# ZEOS is AGPL-3.0-only (https://github.com/metacognitionai/zeos). It is
+# installed as a dependency, pinned to a commit, and never vendored into this
+# MIT-0 repository. See README.md "Licensing".
+zeos @ git+https://github.com/metacognitionai/zeos.git@b912653b9f5aac84969bca43a152fb149b00dfb0
+# [bedrock] pulls in boto3/botocore for SigV4; powers machine="bedrock".
+anthropic[bedrock]>=0.60.0

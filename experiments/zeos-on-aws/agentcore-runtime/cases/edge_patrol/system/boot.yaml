@@ -1,0 +1,7 @@
+# Two edge jobs at the same priority, so the scheduler has a tie to break at
+# every boundary -- same shape as upstream ZEOS's own `demo/counter`
+# `simple_count` case, authored fresh for this experiment's robot/edge
+# narrative rather than copied from it (ZEOS is a dependency here, not a
+# vendored source; see ../../README.md "Licensing").
+- sentry
+- courier

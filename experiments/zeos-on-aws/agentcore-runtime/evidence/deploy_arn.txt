@@ -1,0 +1,2 @@
+arn:aws:bedrock-agentcore:us-east-1:575108946562:runtime/zeos_agentcore_demo-ba1SgW8Ys0
+region=us-east-1

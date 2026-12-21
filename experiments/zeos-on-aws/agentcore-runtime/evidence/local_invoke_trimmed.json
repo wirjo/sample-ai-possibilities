@@ -1,0 +1,54 @@
+{
+  "case": "edge_patrol",
+  "machine": "scripted",
+  "ticks": 32,
+  "duration_ms": 2.229,
+  "journal": [
+    "t0    kernel.started block_size=16 case=edge_patrol",
+    "t0    descriptor.loaded descriptor=courier priority=100 placement=any preemptible=True",
+    "t0    descriptor.loaded descriptor=sentry priority=100 placement=any preemptible=True",
+    "t0    job.spawned job=1 descriptor=sentry priority=100 owner=kernel integrity=2",
+    "t0    job.spawned job=2 descriptor=courier priority=100 owner=kernel integrity=2",
+    "t0    job.state job=1 from_state=ready to_state=running",
+    "t0    job.dispatched job=1 priority=100",
+    "t0    machine.inject job=1 segment=1 pipe=kernel principal=kernel ring=1 integrity=1 tokens=26 text=[26 items]",
+    "t0    segment.opened job=1 segment=1 ring=1 integrity=1 perms=Perm.R|X|P",
+    "t0    segment.closed job=1 segment=1 end=26",
+    "t0    mask.updated job=1 allowed_blocks=3",
+    "t1    machine.block_boundary job=1 block=1 padding_tokens=6",
+    "t1    machine.decode job=1 segment=2 tokens=1 text=reading-1",
+    "t1    machine.block_boundary job=1 block=2",
+    "t1    vm.working_set job=1 size_tokens=27 segments=2",
+    "t1    mask.updated job=1 allowed_blocks=3",
+    "t2    machine.decode job=1 segment=2 tokens=1 text=reading-2",
+    "t3    machine.decode job=1 segment=2 tokens=1 text=reading-3",
+    "t4    machine.decode job=1 segment=2 tokens=1 text=reading-4",
+    "t5    machine.decode job=1 segment=2 tokens=1 text=reading-5",
+    "... (57 more lines, trimmed for evidence file)"
+  ],
+  "summary": {
+    "events_total": 77,
+    "events_by_kind": {
+      "BlockBoundary": 8,
+      "Decoded": 20,
+      "DescriptorLoaded": 2,
+      "Injected": 4,
+      "JobCompleted": 4,
+      "JobDispatched": 4,
+      "JobSpawned": 6,
+      "JobStateChanged": 8,
+      "KernelStarted": 1,
+      "MaskUpdated": 8,
+      "SegmentClosed": 4,
+      "SegmentOpened": 4,
+      "WorkingSetSampled": 4
+    },
+    "jobs_booted": 2,
+    "boot": [
+      "sentry",
+      "courier"
+    ],
+    "refused": 0
+  },
+  "ok": true
+}
