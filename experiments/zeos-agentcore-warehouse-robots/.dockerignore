@@ -1,0 +1,10 @@
+.venv
+.deploy
+.pytest_cache
+**/__pycache__
+tests
+evidence
+docs
+scripts
+lambda
+policies
