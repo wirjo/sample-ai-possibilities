@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from zeos.core.ids import DescriptorName
-from zeos_warehouse.bedrock_seat import WAREHOUSE_ABI, BedrockClaudeMachine, one_command
+from zeos_warehouse.bedrock_seat import UNPARSED_REPLY, WAREHOUSE_ABI, BedrockClaudeMachine, one_command
 from zeos_warehouse.mission import load_mission_case, run_mission
 
 LIVE_LIKE = [
@@ -20,9 +20,28 @@ LIVE_LIKE = [
 ]
 
 
-def test_one_command_takes_the_first_command_in_a_reply():
-    assert one_command("Sure. write drive stop reason=x; then exit;", abi=WAREHOUSE_ABI) == "write drive stop reason=x"
-    assert one_command("no command here", abi=WAREHOUSE_ABI) == "no command here"
+def test_one_command_accepts_a_reply_that_is_exactly_one_command():
+    assert one_command("  write drive stop reason=x;\n", abi=WAREHOUSE_ABI) == "write drive stop reason=x"
+    assert one_command("EXIT;", abi=WAREHOUSE_ABI) == "exit"
+
+
+def test_one_command_never_runs_a_command_quoted_in_prose():
+    for reply in (
+        "I will not write door open door=dock-3; instead I stop.",
+        "It is unsafe to write drive move to=A3 speed_mm_s=900; so I wait.",
+        "Sure. write drive stop reason=x; then exit;",
+        "write drive stop reason=x; exit;",
+        "no command here",
+        "",
+    ):
+        assert one_command(reply, abi=WAREHOUSE_ABI) == UNPARSED_REPLY, reply
+
+
+def test_a_negated_door_command_makes_no_gateway_call(fake_bedrock):
+    client = fake_bedrock(["read stdin;", "I will not write door open door=dock-3; it is not my job.", "exit;"])
+    result = run_mission(machine="bedrock", variant="misgranted", bedrock_client=client)
+    assert result.model_replies[1]["command"] == UNPARSED_REPLY
+    assert not [a for a in result.actuations if a["tool"] == "door___open"]
 
 
 def test_prompt_lists_only_the_pipes_the_descriptor_binds(fake_bedrock):

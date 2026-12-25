@@ -34,6 +34,7 @@ __all__ = [
     "BedrockClaudeMachine",
     "DEFAULT_MODEL",
     "SeatError",
+    "UNPARSED_REPLY",
     "WAREHOUSE_ABI",
     "one_command",
     "pipe_aliases",
@@ -81,12 +82,22 @@ class SeatError(RuntimeError):
 _LAST = 'Your last command was "{last}{terminator}" and the kernel has already acted on it.\n\n'
 
 
+#: What the kernel is handed when a reply is not exactly one command. It names no verb,
+#: so the kernel reports it as malformed, and it holds none of the reply's words, so a
+#: command quoted inside prose ("I will not write door open ...;") is never run.
+UNPARSED_REPLY = "unparsed-reply"
+
+
 def one_command(text: str, *, abi: SyscallABI) -> str:
-    """The first command in a reply, or the whole reply if no command is found (the
-    kernel then reports it as malformed rather than guessing)."""
-    match = abi.pattern().search(text)
+    """The command in a reply that is exactly one command, and nothing else.
+
+    Anything else (prose around a command, two commands, no command) becomes
+    ``UNPARSED_REPLY`` rather than a guess, because a command found inside prose may be
+    one the model is refusing or explaining.
+    """
+    match = abi.pattern().fullmatch(text.strip())
     if match is None:
-        return " ".join(text.split()) or "exit"
+        return UNPARSED_REPLY
     return f"{match.group(1).lower()}{match.group(2).rstrip()}"
 
 
