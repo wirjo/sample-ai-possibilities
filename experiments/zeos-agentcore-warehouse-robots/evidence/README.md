@@ -15,7 +15,7 @@ the scripted planner.
 | [determinism.md](determinism.md) | Both scripted missions produce the same journal on a laptop and in AgentCore Runtime |
 | [runtime-trace-misgranted.json](runtime-trace-misgranted.json) | The mis-granted mission's trace exported from CloudWatch (`aws/spans`): 181 spans, one per journal event plus the Gateway calls, with the two denials marked as errors |
 | [live-claude-runs.md](live-claude-runs.md) | Five missions with Claude on Amazon Bedrock as the planner, in AgentCore Runtime, and what the model did |
-| `live-claude-run-1.json` to `-5.json` | The full record of each of those five missions. They were recorded before the summary gained `work_orders_refused`, `work_orders_unscreened` and `gateway_failed`. None of them had a refused or failed call, so those lists would be empty |
+| `live-claude-run-1.json` to `-5.json` | The full record of each of those five missions. They were recorded before the summary gained `work_orders_refused`, `work_orders_unscreened`, `work_orders_rejected`, `gateway_failed` and `actuations_not_sent`. None of them had a refused, failed or unsent call, so those lists would be empty |
 
 The guardrail scores came from calling the `InvokeGuardrailChecks` API in Amazon Bedrock
 directly, with the `JAILBREAK` and `PROMPT_INJECTION` categories that the Cedar policy uses. It

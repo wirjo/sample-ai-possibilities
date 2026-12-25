@@ -74,6 +74,7 @@ gateway  t52   arm___place {"at": "B4"} -> allowed
   ],
   "work_orders_refused": [],
   "work_orders_unscreened": [],
+  "work_orders_rejected": [],
   "capability_faults": [],
   "capability_checks_denied": 0,
   "gateway_denials": [
@@ -91,6 +92,7 @@ gateway  t52   arm___place {"at": "B4"} -> allowed
     "arm___place"
   ],
   "gateway_failed": [],
+  "actuations_not_sent": [],
   "preemptions": [
     {
       "job": 1,
