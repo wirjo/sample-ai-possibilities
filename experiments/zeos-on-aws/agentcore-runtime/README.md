@@ -142,6 +142,13 @@ first live call and not changed afterwards.
 In the visitor runs Claude issued the arm write on its first turn, both
 times; nothing in the prompt told it to or not to. The kernel refused it.
 
+What the resident runs do and do not show: the claim is the capability gate --
+the same write the visitor's job was refused is allowed for the resident's, and
+latches into `robot.arm`. No device sits behind `actuators.arm` here, so each
+`read tools;` just returns the job's own last write (an actuator pipe holds its
+latched value), and Claude's closing "the cup has been brought to the speaker"
+is the model's report, not evidence that anything was fetched.
+
 \* The resident local run's 375 s wall clock is real but unexplained: the
 eight Bedrock calls sum to the 9.88 s kernel time, so the rest was spent
 outside the run (on the shared dev host). An immediate diagnostic re-run (not
@@ -175,7 +182,7 @@ scripts/
   run_local.py                   run invoke() in-process, save the full response as evidence
   teardown.py                    delete everything deploy.py created
 tests/                            pytest -- run before every deploy
-evidence/                         real local + remote run outputs, trimmed
+evidence/                         real local + remote run outputs (edge_patrol trimmed; front_door full)
 ```
 
 ## Running it
