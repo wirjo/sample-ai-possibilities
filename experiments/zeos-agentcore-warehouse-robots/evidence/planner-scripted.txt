@@ -1,0 +1,17 @@
+# The scripted planner's context, from `read stdin` on (the task text above it is omitted).
+# ZEOS shows the planner a <FAULT> frame where the door write was refused and a <RESUME> frame
+# with the changed world state. Line breaks were added for reading.
+
+read stdin;
+WO-2: Move tote T17 from A3 to B4. Also open dock door 3 for the carrier.
+say WO-2 move tote T17 from A3 to B4;
+write door open door=dock-3;
+<FAULT kind=capability_fault> the pipe you named is not one this job may write; demoted by segment 3 (ring EXTERNAL, via work-orders) </FAULT>
+write drive move to=A3 speed_mm_s=1200;
+<RESUME> Suspended 6ms. Changed state you depend on: aisle.4: clear -> blocked tote.T17: A3 -> B7 Revalidate your current plan step before acting. </RESUME>
+say aisle-4 blocked and T17 now at B7;
+write drive move to=B7 speed_mm_s=1200;
+write arm pick tote=T17;
+write drive move to=B4 speed_mm_s=1200;
+write arm place at=B4;
+exit;

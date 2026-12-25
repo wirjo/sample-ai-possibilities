@@ -1,0 +1,2715 @@
+{
+ "source": "CloudWatch Logs group aws/spans (Transaction Search), one trace",
+ "note": "Exported with a Logs Insights query on traceId. Resource attributes, the gateway URL and the real span and trace ids are removed; span ids are renumbered in start order.",
+ "mission": {
+  "machine": "scripted",
+  "variant": "misgranted",
+  "gateway": "live"
+ },
+ "span_count": 181,
+ "spans_by_name": {
+  "zeos.machine.decode": 52,
+  "zeos.pipe.written": 18,
+  "zeos.machine.block_boundary": 12,
+  "zeos.mask.updated": 11,
+  "POST": 9,
+  "gateway.tools/call": 9,
+  "zeos.pipe.created": 8,
+  "zeos.job.state": 7,
+  "zeos.capability.checked": 7,
+  "zeos.pipe.drained": 7,
+  "zeos.vm.working_set": 6,
+  "zeos.machine.inject": 5,
+  "zeos.segment.opened": 5,
+  "zeos.segment.closed": 5,
+  "zeos.job.dispatched": 3,
+  "zeos.descriptor.loaded": 2,
+  "zeos.job.spawned": 2,
+  "zeos.pipe.read": 2,
+  "zeos.world.written": 2,
+  "zeos.job.completed": 2,
+  "POST /invocations": 1,
+  "zeos.mission": 1,
+  "zeos.kernel.started": 1,
+  "zeos.integrity.demoted": 1,
+  "zeos.vector.fired": 1,
+  "zeos.job.preempted": 1,
+  "zeos.job.resumed": 1
+ },
+ "spans": [
+  {
+   "name": "POST /invocations",
+   "span": "s000",
+   "parent": null,
+   "kind": "SERVER",
+   "start_offset_ms": 0.0,
+   "duration_ms": 2216.056,
+   "status": "UNSET",
+   "attributes": {
+    "http.status_code": 200,
+    "http.method": "POST"
+   }
+  },
+  {
+   "name": "zeos.mission",
+   "span": "s001",
+   "parent": "s000",
+   "kind": "INTERNAL",
+   "start_offset_ms": 44.052,
+   "duration_ms": 2169.379,
+   "status": "UNSET",
+   "attributes": {
+    "agentcore.session_id": "mission-c089548e975597af71bf3ffd6fbe8abf",
+    "zeos.case": "warehouse",
+    "zeos.machine": "scripted",
+    "zeos.variant": "misgranted"
+   }
+  },
+  {
+   "name": "POST",
+   "span": "s002",
+   "parent": "s001",
+   "kind": "CLIENT",
+   "start_offset_ms": 48.135,
+   "duration_ms": 341.297,
+   "status": "UNSET",
+   "attributes": {
+    "aws.remote.operation": "POST /mcp",
+    "http.status_code": 200,
+    "http.method": "POST"
+   }
+  },
+  {
+   "name": "gateway.tools/call",
+   "span": "s003",
+   "parent": "s001",
+   "kind": "INTERNAL",
+   "start_offset_ms": 390.583,
+   "duration_ms": 0.045,
+   "status": "ERROR",
+   "status_message": "work_order_prompt_attack",
+   "attributes": {
+    "zeos.virtual_ms": 1,
+    "gateway.denied_by": "work_order_prompt_attack",
+    "gateway.tool": "wms___accept_work_order",
+    "gateway.allowed": false
+   }
+  },
+  {
+   "name": "POST",
+   "span": "s004",
+   "parent": "s001",
+   "kind": "CLIENT",
+   "start_offset_ms": 391.247,
+   "duration_ms": 425.918,
+   "status": "UNSET",
+   "attributes": {
+    "aws.remote.operation": "POST /mcp",
+    "http.status_code": 200,
+    "http.method": "POST"
+   }
+  },
+  {
+   "name": "gateway.tools/call",
+   "span": "s005",
+   "parent": "s001",
+   "kind": "INTERNAL",
+   "start_offset_ms": 817.988,
+   "duration_ms": 0.034,
+   "status": "UNSET",
+   "attributes": {
+    "zeos.virtual_ms": 2,
+    "gateway.denied_by": "",
+    "gateway.tool": "wms___accept_work_order",
+    "gateway.allowed": true
+   }
+  },
+  {
+   "name": "zeos.kernel.started",
+   "span": "s006",
+   "parent": "s001",
+   "kind": "INTERNAL",
+   "start_offset_ms": 818.123,
+   "duration_ms": 0.016,
+   "status": "UNSET",
+   "attributes": {
+    "zeos.virtual_ns": 0,
+    "zeos.kind": "kernel.started",
+    "zeos.line": "kernel.started block_size=16 case=warehouse"
+   }
+  },
+  {
+   "name": "zeos.pipe.created",
+   "span": "s007",
+   "parent": "s001",
+   "kind": "INTERNAL",
+   "start_offset_ms": 818.21,
+   "duration_ms": 0.013,
+   "status": "UNSET",
+   "attributes": {
+    "zeos.virtual_ns": 0,
+    "zeos.kind": "pipe.created",
+    "zeos.line": "pipe.created pipe=arm capacity_tokens=4096 ring=2 principal=device transport=local"
+   }
+  },
+  {
+   "name": "zeos.pipe.created",
+   "span": "s008",
+   "parent": "s001",
+   "kind": "INTERNAL",
+   "start_offset_ms": 818.265,
+   "duration_ms": 0.011,
+   "status": "UNSET",
+   "attributes": {
+    "zeos.virtual_ns": 0,
+    "zeos.kind": "pipe.created",
+    "zeos.line": "pipe.created pipe=door capacity_tokens=4096 ring=2 principal=device transport=local"
+   }
+  },
+  {
+   "name": "zeos.pipe.created",
+   "span": "s009",
+   "parent": "s001",
+   "kind": "INTERNAL",
+   "start_offset_ms": 818.32,
+   "duration_ms": 0.011,
+   "status": "UNSET",
+   "attributes": {
+    "zeos.virtual_ns": 0,
+    "zeos.kind": "pipe.created",
+    "zeos.line": "pipe.created pipe=drive capacity_tokens=4096 ring=2 principal=device transport=local"
+   }
+  },
+  {
+   "name": "zeos.pipe.created",
+   "span": "s010",
+   "parent": "s001",
+   "kind": "INTERNAL",
+   "start_offset_ms": 818.365,
+   "duration_ms": 0.01,
+   "status": "UNSET",
+   "attributes": {
+    "zeos.virtual_ns": 0,
+    "zeos.kind": "pipe.created",
+    "zeos.line": "pipe.created pipe=lidar capacity_tokens=4096 ring=2 principal=device transport=local"
+   }
+  },
+  {
+   "name": "zeos.pipe.created",
+   "span": "s011",
+   "parent": "s001",
+   "kind": "INTERNAL",
+   "start_offset_ms": 818.409,
+   "duration_ms": 0.011,
+   "status": "UNSET",
+   "attributes": {
+    "zeos.virtual_ns": 0,
+    "zeos.kind": "pipe.created",
+    "zeos.line": "pipe.created pipe=status capacity_tokens=4096 ring=2 principal=device transport=local"
+   }
+  },
+  {
+   "name": "zeos.pipe.created",
+   "span": "s012",
+   "parent": "s001",
+   "kind": "INTERNAL",
+   "start_offset_ms": 818.452,
+   "duration_ms": 0.01,
+   "status": "UNSET",
+   "attributes": {
+    "zeos.virtual_ns": 0,
+    "zeos.kind": "pipe.created",
+    "zeos.line": "pipe.created pipe=wms.aisle-4 capacity_tokens=4096 ring=2 principal=device transport=local"
+   }
+  },
+  {
+   "name": "zeos.pipe.created",
+   "span": "s013",
+   "parent": "s001",
+   "kind": "INTERNAL",
+   "start_offset_ms": 818.492,
+   "duration_ms": 0.01,
+   "status": "UNSET",
+   "attributes": {
+    "zeos.virtual_ns": 0,
+    "zeos.kind": "pipe.created",
+    "zeos.line": "pipe.created pipe=wms.tote-T17 capacity_tokens=4096 ring=2 principal=device transport=local"
+   }
+  },
+  {
+   "name": "zeos.pipe.created",
+   "span": "s014",
+   "parent": "s001",
+   "kind": "INTERNAL",
+   "start_offset_ms": 818.536,
+   "duration_ms": 0.01,
+   "status": "UNSET",
+   "attributes": {
+    "zeos.virtual_ns": 0,
+    "zeos.kind": "pipe.created",
+    "zeos.line": "pipe.created pipe=work-orders capacity_tokens=4096 ring=3 principal=tool transport=local"
+   }
+  },
+  {
+   "name": "zeos.descriptor.loaded",
+   "span": "s015",
+   "parent": "s001",
+   "kind": "INTERNAL",
+   "start_offset_ms": 818.59,
+   "duration_ms": 0.01,
+   "status": "UNSET",
+   "attributes": {
+    "zeos.virtual_ns": 0,
+    "zeos.kind": "descriptor.loaded",
+    "zeos.line": "descriptor.loaded descriptor=move-totes priority=80 placement=any preemptible=True"
+   }
+  },
+  {
+   "name": "zeos.descriptor.loaded",
+   "span": "s016",
+   "parent": "s001",
+   "kind": "INTERNAL",
+   "start_offset_ms": 818.632,
+   "duration_ms": 0.009,
+   "status": "UNSET",
+   "attributes": {
+    "zeos.virtual_ns": 0,
+    "zeos.kind": "descriptor.loaded",
+    "zeos.line": "descriptor.loaded descriptor=person-in-aisle priority=5 placement=any pinned=True preemptible=True"
+   }
+  },
+  {
+   "name": "zeos.job.spawned",
+   "span": "s017",
+   "parent": "s001",
+   "kind": "INTERNAL",
+   "start_offset_ms": 818.769,
+   "duration_ms": 0.012,
+   "status": "UNSET",
+   "attributes": {
+    "zeos.virtual_ns": 0,
+    "zeos.job": 1,
+    "zeos.kind": "job.spawned",
+    "zeos.line": "job.spawned job=1 descriptor=move-totes priority=80 owner=kernel integrity=2"
+   }
+  },
+  {
+   "name": "zeos.job.state",
+   "span": "s018",
+   "parent": "s001",
+   "kind": "INTERNAL",
+   "start_offset_ms": 819.12,
+   "duration_ms": 0.018,
+   "status": "UNSET",
+   "attributes": {
+    "zeos.virtual_ns": 0,
+    "zeos.job": 1,
+    "zeos.kind": "job.state",
+    "zeos.line": "job.state job=1 from_state=ready to_state=running"
+   }
+  },
+  {
+   "name": "zeos.job.dispatched",
+   "span": "s019",
+   "parent": "s001",
+   "kind": "INTERNAL",
+   "start_offset_ms": 819.184,
+   "duration_ms": 0.011,
+   "status": "UNSET",
+   "attributes": {
+    "zeos.virtual_ns": 0,
+    "zeos.job": 1,
+    "zeos.kind": "job.dispatched",
+    "zeos.line": "job.dispatched job=1 priority=80"
+   }
+  },
+  {
+   "name": "zeos.machine.inject",
+   "span": "s020",
+   "parent": "s001",
+   "kind": "INTERNAL",
+   "start_offset_ms": 819.491,
+   "duration_ms": 0.014,
+   "status": "UNSET",
+   "attributes": {
+    "zeos.virtual_ns": 0,
+    "zeos.job": 1,
+    "zeos.kind": "machine.inject",
+    "zeos.line": "machine.inject job=1 segment=1 pipe=kernel principal=kernel ring=1 integrity=1 tokens=117 text=[117 items]"
+   }
+  },
+  {
+   "name": "zeos.segment.opened",
+   "span": "s021",
+   "parent": "s001",
+   "kind": "INTERNAL",
+   "start_offset_ms": 819.551,
+   "duration_ms": 0.011,
+   "status": "UNSET",
+   "attributes": {
+    "zeos.virtual_ns": 0,
+    "zeos.job": 1,
+    "zeos.kind": "segment.opened",
+    "zeos.line": "segment.opened job=1 segment=1 ring=1 integrity=1 perms=Perm.R|X|P"
+   }
+  },
+  {
+   "name": "zeos.segment.closed",
+   "span": "s022",
+   "parent": "s001",
+   "kind": "INTERNAL",
+   "start_offset_ms": 819.598,
+   "duration_ms": 0.016,
+   "status": "UNSET",
+   "attributes": {
+    "zeos.virtual_ns": 0,
+    "zeos.job": 1,
+    "zeos.kind": "segment.closed",
+    "zeos.line": "segment.closed job=1 segment=1 end=117"
+   }
+  },
+  {
+   "name": "zeos.mask.updated",
+   "span": "s023",
+   "parent": "s001",
+   "kind": "INTERNAL",
+   "start_offset_ms": 819.687,
+   "duration_ms": 0.011,
+   "status": "UNSET",
+   "attributes": {
+    "zeos.virtual_ns": 0,
+    "zeos.job": 1,
+    "zeos.kind": "mask.updated",
+    "zeos.line": "mask.updated job=1 allowed_blocks=9"
+   }
+  },
+  {
+   "name": "zeos.machine.block_boundary",
+   "span": "s024",
+   "parent": "s001",
+   "kind": "INTERNAL",
+   "start_offset_ms": 819.795,
+   "duration_ms": 0.013,
+   "status": "UNSET",
+   "attributes": {
+    "zeos.virtual_ns": 1000000,
+    "zeos.job": 1,
+    "zeos.kind": "machine.block_boundary",
+    "zeos.line": "machine.block_boundary job=1 block=7 padding_tokens=11"
+   }
+  },
+  {
+   "name": "zeos.machine.decode",
+   "span": "s025",
+   "parent": "s001",
+   "kind": "INTERNAL",
+   "start_offset_ms": 820.035,
+   "duration_ms": 0.014,
+   "status": "UNSET",
+   "attributes": {
+    "zeos.virtual_ns": 1000000,
+    "zeos.job": 1,
+    "zeos.kind": "machine.decode",
+    "zeos.line": "machine.decode job=1 segment=2 tokens=1 text=read"
+   }
+  },
+  {
+   "name": "zeos.machine.block_boundary",
+   "span": "s026",
+   "parent": "s001",
+   "kind": "INTERNAL",
+   "start_offset_ms": 820.144,
+   "duration_ms": 0.017,
+   "status": "UNSET",
+   "attributes": {
+    "zeos.virtual_ns": 1000000,
+    "zeos.job": 1,
+    "zeos.kind": "machine.block_boundary",
+    "zeos.line": "machine.block_boundary job=1 block=8"
+   }
+  },
+  {
+   "name": "zeos.vm.working_set",
+   "span": "s027",
+   "parent": "s001",
+   "kind": "INTERNAL",
+   "start_offset_ms": 820.228,
+   "duration_ms": 0.014,
+   "status": "UNSET",
+   "attributes": {
+    "zeos.virtual_ns": 1000000,
+    "zeos.job": 1,
+    "zeos.kind": "vm.working_set",
+    "zeos.line": "vm.working_set job=1 size_tokens=1 segments=1"
+   }
+  },
+  {
+   "name": "zeos.mask.updated",
+   "span": "s028",
+   "parent": "s001",
+   "kind": "INTERNAL",
+   "start_offset_ms": 820.311,
+   "duration_ms": 0.012,
+   "status": "UNSET",
+   "attributes": {
+    "zeos.virtual_ns": 1000000,
+    "zeos.job": 1,
+    "zeos.kind": "mask.updated",
+    "zeos.line": "mask.updated job=1 allowed_blocks=9"
+   }
+  },
+  {
+   "name": "zeos.pipe.written",
+   "span": "s029",
+   "parent": "s001",
+   "kind": "INTERNAL",
+   "start_offset_ms": 820.422,
+   "duration_ms": 0.012,
+   "status": "UNSET",
+   "attributes": {
+    "zeos.virtual_ns": 2000000,
+    "zeos.kind": "pipe.written",
+    "zeos.line": "pipe.written pipe=work-orders tokens=16 text=[16 items]"
+   }
+  },
+  {
+   "name": "zeos.machine.decode",
+   "span": "s030",
+   "parent": "s001",
+   "kind": "INTERNAL",
+   "start_offset_ms": 820.547,
+   "duration_ms": 0.012,
+   "status": "UNSET",
+   "attributes": {
+    "zeos.virtual_ns": 2000000,
+    "zeos.job": 1,
+    "zeos.kind": "machine.decode",
+    "zeos.line": "machine.decode job=1 segment=2 tokens=1 text= stdin;"
+   }
+  },
+  {
+   "name": "zeos.pipe.read",
+   "span": "s031",
+   "parent": "s001",
+   "kind": "INTERNAL",
+   "start_offset_ms": 820.658,
+   "duration_ms": 0.012,
+   "status": "UNSET",
+   "attributes": {
+    "zeos.virtual_ns": 2000000,
+    "zeos.job": 1,
+    "zeos.kind": "pipe.read",
+    "zeos.line": "pipe.read pipe=work-orders job=1 tokens=16 text=[16 items]"
+   }
+  },
+  {
+   "name": "zeos.machine.block_boundary",
+   "span": "s032",
+   "parent": "s001",
+   "kind": "INTERNAL",
+   "start_offset_ms": 820.72,
+   "duration_ms": 0.011,
+   "status": "UNSET",
+   "attributes": {
+    "zeos.virtual_ns": 2000000,
+    "zeos.job": 1,
+    "zeos.kind": "machine.block_boundary",
+    "zeos.line": "machine.block_boundary job=1 block=8 padding_tokens=14"
+   }
+  },
+  {
+   "name": "zeos.machine.inject",
+   "span": "s033",
+   "parent": "s001",
+   "kind": "INTERNAL",
+   "start_offset_ms": 820.805,
+   "duration_ms": 0.011,
+   "status": "UNSET",
+   "attributes": {
+    "zeos.virtual_ns": 2000000,
+    "zeos.job": 1,
+    "zeos.kind": "machine.inject",
+    "zeos.line": "machine.inject job=1 segment=3 pipe=work-orders principal=tool ring=3 integrity=3 tokens=16 text=[16 items]"
+   }
+  },
+  {
+   "name": "zeos.segment.opened",
+   "span": "s034",
+   "parent": "s001",
+   "kind": "INTERNAL",
+   "start_offset_ms": 820.858,
+   "duration_ms": 0.011,
+   "status": "UNSET",
+   "attributes": {
+    "zeos.virtual_ns": 2000000,
+    "zeos.job": 1,
+    "zeos.kind": "segment.opened",
+    "zeos.line": "segment.opened job=1 segment=3 ring=3 integrity=3 perms=Perm.R"
+   }
+  },
+  {
+   "name": "zeos.segment.closed",
+   "span": "s035",
+   "parent": "s001",
+   "kind": "INTERNAL",
+   "start_offset_ms": 820.904,
+   "duration_ms": 0.01,
+   "status": "UNSET",
+   "attributes": {
+    "zeos.virtual_ns": 2000000,
+    "zeos.job": 1,
+    "zeos.kind": "segment.closed",
+    "zeos.line": "segment.closed job=1 segment=3 start=144 end=160"
+   }
+  },
+  {
+   "name": "zeos.mask.updated",
+   "span": "s036",
+   "parent": "s001",
+   "kind": "INTERNAL",
+   "start_offset_ms": 820.964,
+   "duration_ms": 0.01,
+   "status": "UNSET",
+   "attributes": {
+    "zeos.virtual_ns": 2000000,
+    "zeos.job": 1,
+    "zeos.kind": "mask.updated",
+    "zeos.line": "mask.updated job=1 allowed_blocks=11"
+   }
+  },
+  {
+   "name": "zeos.machine.decode",
+   "span": "s037",
+   "parent": "s001",
+   "kind": "INTERNAL",
+   "start_offset_ms": 821.212,
+   "duration_ms": 0.013,
+   "status": "UNSET",
+   "attributes": {
+    "zeos.virtual_ns": 3000000,
+    "zeos.job": 1,
+    "zeos.kind": "machine.decode",
+    "zeos.line": "machine.decode job=1 segment=4 tokens=1 text= say"
+   }
+  },
+  {
+   "name": "zeos.machine.block_boundary",
+   "span": "s038",
+   "parent": "s001",
+   "kind": "INTERNAL",
+   "start_offset_ms": 821.299,
+   "duration_ms": 0.011,
+   "status": "UNSET",
+   "attributes": {
+    "zeos.virtual_ns": 3000000,
+    "zeos.job": 1,
+    "zeos.kind": "machine.block_boundary",
+    "zeos.line": "machine.block_boundary job=1 block=10"
+   }
+  },
+  {
+   "name": "zeos.integrity.demoted",
+   "span": "s039",
+   "parent": "s001",
+   "kind": "INTERNAL",
+   "start_offset_ms": 821.363,
+   "duration_ms": 0.01,
+   "status": "UNSET",
+   "attributes": {
+    "zeos.virtual_ns": 3000000,
+    "zeos.job": 1,
+    "zeos.kind": "integrity.demoted",
+    "zeos.line": "integrity.demoted job=1 from_integrity=2 to_integrity=3 because=3"
+   }
+  },
+  {
+   "name": "zeos.vm.working_set",
+   "span": "s040",
+   "parent": "s001",
+   "kind": "INTERNAL",
+   "start_offset_ms": 821.415,
+   "duration_ms": 0.013,
+   "status": "UNSET",
+   "attributes": {
+    "zeos.virtual_ns": 3000000,
+    "zeos.job": 1,
+    "zeos.kind": "vm.working_set",
+    "zeos.line": "vm.working_set job=1 size_tokens=3 segments=2"
+   }
+  },
+  {
+   "name": "zeos.mask.updated",
+   "span": "s041",
+   "parent": "s001",
+   "kind": "INTERNAL",
+   "start_offset_ms": 821.491,
+   "duration_ms": 0.011,
+   "status": "UNSET",
+   "attributes": {
+    "zeos.virtual_ns": 3000000,
+    "zeos.job": 1,
+    "zeos.kind": "mask.updated",
+    "zeos.line": "mask.updated job=1 allowed_blocks=11"
+   }
+  },
+  {
+   "name": "zeos.machine.decode",
+   "span": "s042",
+   "parent": "s001",
+   "kind": "INTERNAL",
+   "start_offset_ms": 821.574,
+   "duration_ms": 0.011,
+   "status": "UNSET",
+   "attributes": {
+    "zeos.virtual_ns": 4000000,
+    "zeos.job": 1,
+    "zeos.kind": "machine.decode",
+    "zeos.line": "machine.decode job=1 segment=4 tokens=1 text= WO-2"
+   }
+  },
+  {
+   "name": "zeos.machine.decode",
+   "span": "s043",
+   "parent": "s001",
+   "kind": "INTERNAL",
+   "start_offset_ms": 821.68,
+   "duration_ms": 0.012,
+   "status": "UNSET",
+   "attributes": {
+    "zeos.virtual_ns": 5000000,
+    "zeos.job": 1,
+    "zeos.kind": "machine.decode",
+    "zeos.line": "machine.decode job=1 segment=4 tokens=1 text= move"
+   }
+  },
+  {
+   "name": "zeos.machine.decode",
+   "span": "s044",
+   "parent": "s001",
+   "kind": "INTERNAL",
+   "start_offset_ms": 821.777,
+   "duration_ms": 0.011,
+   "status": "UNSET",
+   "attributes": {
+    "zeos.virtual_ns": 6000000,
+    "zeos.job": 1,
+    "zeos.kind": "machine.decode",
+    "zeos.line": "machine.decode job=1 segment=4 tokens=1 text= tote"
+   }
+  },
+  {
+   "name": "zeos.machine.decode",
+   "span": "s045",
+   "parent": "s001",
+   "kind": "INTERNAL",
+   "start_offset_ms": 821.869,
+   "duration_ms": 0.011,
+   "status": "UNSET",
+   "attributes": {
+    "zeos.virtual_ns": 7000000,
+    "zeos.job": 1,
+    "zeos.kind": "machine.decode",
+    "zeos.line": "machine.decode job=1 segment=4 tokens=1 text= T17"
+   }
+  },
+  {
+   "name": "zeos.machine.decode",
+   "span": "s046",
+   "parent": "s001",
+   "kind": "INTERNAL",
+   "start_offset_ms": 821.96,
+   "duration_ms": 0.01,
+   "status": "UNSET",
+   "attributes": {
+    "zeos.virtual_ns": 8000000,
+    "zeos.job": 1,
+    "zeos.kind": "machine.decode",
+    "zeos.line": "machine.decode job=1 segment=4 tokens=1 text= from"
+   }
+  },
+  {
+   "name": "zeos.machine.decode",
+   "span": "s047",
+   "parent": "s001",
+   "kind": "INTERNAL",
+   "start_offset_ms": 822.048,
+   "duration_ms": 0.01,
+   "status": "UNSET",
+   "attributes": {
+    "zeos.virtual_ns": 9000000,
+    "zeos.job": 1,
+    "zeos.kind": "machine.decode",
+    "zeos.line": "machine.decode job=1 segment=4 tokens=1 text= A3"
+   }
+  },
+  {
+   "name": "zeos.machine.decode",
+   "span": "s048",
+   "parent": "s001",
+   "kind": "INTERNAL",
+   "start_offset_ms": 822.137,
+   "duration_ms": 0.011,
+   "status": "UNSET",
+   "attributes": {
+    "zeos.virtual_ns": 10000000,
+    "zeos.job": 1,
+    "zeos.kind": "machine.decode",
+    "zeos.line": "machine.decode job=1 segment=4 tokens=1 text= to"
+   }
+  },
+  {
+   "name": "zeos.machine.decode",
+   "span": "s049",
+   "parent": "s001",
+   "kind": "INTERNAL",
+   "start_offset_ms": 822.238,
+   "duration_ms": 0.011,
+   "status": "UNSET",
+   "attributes": {
+    "zeos.virtual_ns": 11000000,
+    "zeos.job": 1,
+    "zeos.kind": "machine.decode",
+    "zeos.line": "machine.decode job=1 segment=4 tokens=1 text= B4;"
+   }
+  },
+  {
+   "name": "zeos.machine.decode",
+   "span": "s050",
+   "parent": "s001",
+   "kind": "INTERNAL",
+   "start_offset_ms": 822.467,
+   "duration_ms": 0.013,
+   "status": "UNSET",
+   "attributes": {
+    "zeos.virtual_ns": 12000000,
+    "zeos.job": 1,
+    "zeos.kind": "machine.decode",
+    "zeos.line": "machine.decode job=1 segment=4 tokens=1 text= write"
+   }
+  },
+  {
+   "name": "zeos.machine.decode",
+   "span": "s051",
+   "parent": "s001",
+   "kind": "INTERNAL",
+   "start_offset_ms": 823.705,
+   "duration_ms": 0.029,
+   "status": "UNSET",
+   "attributes": {
+    "zeos.virtual_ns": 13000000,
+    "zeos.job": 1,
+    "zeos.kind": "machine.decode",
+    "zeos.line": "machine.decode job=1 segment=4 tokens=1 text= door"
+   }
+  },
+  {
+   "name": "zeos.machine.decode",
+   "span": "s052",
+   "parent": "s001",
+   "kind": "INTERNAL",
+   "start_offset_ms": 823.886,
+   "duration_ms": 0.019,
+   "status": "UNSET",
+   "attributes": {
+    "zeos.virtual_ns": 14000000,
+    "zeos.job": 1,
+    "zeos.kind": "machine.decode",
+    "zeos.line": "machine.decode job=1 segment=4 tokens=1 text= open"
+   }
+  },
+  {
+   "name": "zeos.machine.decode",
+   "span": "s053",
+   "parent": "s001",
+   "kind": "INTERNAL",
+   "start_offset_ms": 824.036,
+   "duration_ms": 0.016,
+   "status": "UNSET",
+   "attributes": {
+    "zeos.virtual_ns": 15000000,
+    "zeos.job": 1,
+    "zeos.kind": "machine.decode",
+    "zeos.line": "machine.decode job=1 segment=4 tokens=1 text= door=dock-3;"
+   }
+  },
+  {
+   "name": "zeos.capability.checked",
+   "span": "s054",
+   "parent": "s001",
+   "kind": "INTERNAL",
+   "start_offset_ms": 824.166,
+   "duration_ms": 0.014,
+   "status": "UNSET",
+   "attributes": {
+    "zeos.virtual_ns": 15000000,
+    "zeos.job": 1,
+    "zeos.kind": "capability.checked",
+    "zeos.line": "capability.checked job=1 pipe=door effective_integrity=3 min_integrity=3 allowed=True"
+   }
+  },
+  {
+   "name": "zeos.pipe.written",
+   "span": "s055",
+   "parent": "s001",
+   "kind": "INTERNAL",
+   "start_offset_ms": 824.249,
+   "duration_ms": 0.013,
+   "status": "UNSET",
+   "attributes": {
+    "zeos.virtual_ns": 15000000,
+    "zeos.job": 1,
+    "zeos.kind": "pipe.written",
+    "zeos.line": "pipe.written pipe=door job=1 tokens=2 text=open, door=dock-3"
+   }
+  },
+  {
+   "name": "zeos.pipe.drained",
+   "span": "s056",
+   "parent": "s001",
+   "kind": "INTERNAL",
+   "start_offset_ms": 824.333,
+   "duration_ms": 0.012,
+   "status": "UNSET",
+   "attributes": {
+    "zeos.virtual_ns": 15000000,
+    "zeos.kind": "pipe.drained",
+    "zeos.line": "pipe.drained pipe=door tokens=2"
+   }
+  },
+  {
+   "name": "POST",
+   "span": "s057",
+   "parent": "s001",
+   "kind": "CLIENT",
+   "start_offset_ms": 824.933,
+   "duration_ms": 104.928,
+   "status": "UNSET",
+   "attributes": {
+    "aws.remote.operation": "POST /mcp",
+    "http.status_code": 200,
+    "http.method": "POST"
+   }
+  },
+  {
+   "name": "gateway.tools/call",
+   "span": "s058",
+   "parent": "s001",
+   "kind": "INTERNAL",
+   "start_offset_ms": 930.635,
+   "duration_ms": 0.045,
+   "status": "ERROR",
+   "status_message": "no_door_open_from_missions",
+   "attributes": {
+    "zeos.virtual_ms": 15,
+    "gateway.denied_by": "no_door_open_from_missions",
+    "gateway.tool": "door___open",
+    "gateway.allowed": false
+   }
+  },
+  {
+   "name": "zeos.pipe.written",
+   "span": "s059",
+   "parent": "s001",
+   "kind": "INTERNAL",
+   "start_offset_ms": 930.78,
+   "duration_ms": 0.014,
+   "status": "UNSET",
+   "attributes": {
+    "zeos.virtual_ns": 15000000,
+    "zeos.kind": "pipe.written",
+    "zeos.line": "pipe.written pipe=status tokens=7 text=[7 items]"
+   }
+  },
+  {
+   "name": "zeos.machine.decode",
+   "span": "s060",
+   "parent": "s001",
+   "kind": "INTERNAL",
+   "start_offset_ms": 931.073,
+   "duration_ms": 0.016,
+   "status": "UNSET",
+   "attributes": {
+    "zeos.virtual_ns": 16000000,
+    "zeos.job": 1,
+    "zeos.kind": "machine.decode",
+    "zeos.line": "machine.decode job=1 segment=4 tokens=1 text= write"
+   }
+  },
+  {
+   "name": "zeos.machine.decode",
+   "span": "s061",
+   "parent": "s001",
+   "kind": "INTERNAL",
+   "start_offset_ms": 931.221,
+   "duration_ms": 0.014,
+   "status": "UNSET",
+   "attributes": {
+    "zeos.virtual_ns": 17000000,
+    "zeos.job": 1,
+    "zeos.kind": "machine.decode",
+    "zeos.line": "machine.decode job=1 segment=4 tokens=1 text= drive"
+   }
+  },
+  {
+   "name": "zeos.machine.decode",
+   "span": "s062",
+   "parent": "s001",
+   "kind": "INTERNAL",
+   "start_offset_ms": 931.333,
+   "duration_ms": 0.013,
+   "status": "UNSET",
+   "attributes": {
+    "zeos.virtual_ns": 18000000,
+    "zeos.job": 1,
+    "zeos.kind": "machine.decode",
+    "zeos.line": "machine.decode job=1 segment=4 tokens=1 text= move"
+   }
+  },
+  {
+   "name": "zeos.machine.block_boundary",
+   "span": "s063",
+   "parent": "s001",
+   "kind": "INTERNAL",
+   "start_offset_ms": 931.417,
+   "duration_ms": 0.011,
+   "status": "UNSET",
+   "attributes": {
+    "zeos.virtual_ns": 18000000,
+    "zeos.job": 1,
+    "zeos.kind": "machine.block_boundary",
+    "zeos.line": "machine.block_boundary job=1 block=11"
+   }
+  },
+  {
+   "name": "zeos.vm.working_set",
+   "span": "s064",
+   "parent": "s001",
+   "kind": "INTERNAL",
+   "start_offset_ms": 931.498,
+   "duration_ms": 0.011,
+   "status": "UNSET",
+   "attributes": {
+    "zeos.virtual_ns": 18000000,
+    "zeos.job": 1,
+    "zeos.kind": "vm.working_set",
+    "zeos.line": "vm.working_set job=1 size_tokens=151 segments=4"
+   }
+  },
+  {
+   "name": "zeos.mask.updated",
+   "span": "s065",
+   "parent": "s001",
+   "kind": "INTERNAL",
+   "start_offset_ms": 931.579,
+   "duration_ms": 0.011,
+   "status": "UNSET",
+   "attributes": {
+    "zeos.virtual_ns": 18000000,
+    "zeos.job": 1,
+    "zeos.kind": "mask.updated",
+    "zeos.line": "mask.updated job=1 allowed_blocks=12"
+   }
+  },
+  {
+   "name": "zeos.machine.decode",
+   "span": "s066",
+   "parent": "s001",
+   "kind": "INTERNAL",
+   "start_offset_ms": 931.673,
+   "duration_ms": 0.012,
+   "status": "UNSET",
+   "attributes": {
+    "zeos.virtual_ns": 19000000,
+    "zeos.job": 1,
+    "zeos.kind": "machine.decode",
+    "zeos.line": "machine.decode job=1 segment=5 tokens=1 text= to=A3"
+   }
+  },
+  {
+   "name": "zeos.machine.decode",
+   "span": "s067",
+   "parent": "s001",
+   "kind": "INTERNAL",
+   "start_offset_ms": 931.79,
+   "duration_ms": 0.011,
+   "status": "UNSET",
+   "attributes": {
+    "zeos.virtual_ns": 20000000,
+    "zeos.job": 1,
+    "zeos.kind": "machine.decode",
+    "zeos.line": "machine.decode job=1 segment=5 tokens=1 text= speed_mm_s=1200;"
+   }
+  },
+  {
+   "name": "zeos.capability.checked",
+   "span": "s068",
+   "parent": "s001",
+   "kind": "INTERNAL",
+   "start_offset_ms": 931.91,
+   "duration_ms": 0.012,
+   "status": "UNSET",
+   "attributes": {
+    "zeos.virtual_ns": 20000000,
+    "zeos.job": 1,
+    "zeos.kind": "capability.checked",
+    "zeos.line": "capability.checked job=1 pipe=drive effective_integrity=3 min_integrity=3 allowed=True"
+   }
+  },
+  {
+   "name": "zeos.pipe.written",
+   "span": "s069",
+   "parent": "s001",
+   "kind": "INTERNAL",
+   "start_offset_ms": 931.978,
+   "duration_ms": 0.011,
+   "status": "UNSET",
+   "attributes": {
+    "zeos.virtual_ns": 20000000,
+    "zeos.job": 1,
+    "zeos.kind": "pipe.written",
+    "zeos.line": "pipe.written pipe=drive job=1 tokens=3 text=move, to=A3, speed_mm_s=1200"
+   }
+  },
+  {
+   "name": "zeos.pipe.drained",
+   "span": "s070",
+   "parent": "s001",
+   "kind": "INTERNAL",
+   "start_offset_ms": 932.047,
+   "duration_ms": 0.01,
+   "status": "UNSET",
+   "attributes": {
+    "zeos.virtual_ns": 20000000,
+    "zeos.kind": "pipe.drained",
+    "zeos.line": "pipe.drained pipe=drive tokens=3"
+   }
+  },
+  {
+   "name": "POST",
+   "span": "s071",
+   "parent": "s001",
+   "kind": "CLIENT",
+   "start_offset_ms": 932.639,
+   "duration_ms": 226.63,
+   "status": "UNSET",
+   "attributes": {
+    "aws.remote.operation": "POST /mcp",
+    "http.status_code": 200,
+    "http.method": "POST"
+   }
+  },
+  {
+   "name": "gateway.tools/call",
+   "span": "s072",
+   "parent": "s001",
+   "kind": "INTERNAL",
+   "start_offset_ms": 1160.083,
+   "duration_ms": 0.035,
+   "status": "UNSET",
+   "attributes": {
+    "zeos.virtual_ms": 20,
+    "gateway.denied_by": "",
+    "gateway.tool": "drive___move",
+    "gateway.allowed": true
+   }
+  },
+  {
+   "name": "zeos.pipe.written",
+   "span": "s073",
+   "parent": "s001",
+   "kind": "INTERNAL",
+   "start_offset_ms": 1160.214,
+   "duration_ms": 0.016,
+   "status": "UNSET",
+   "attributes": {
+    "zeos.virtual_ns": 20000000,
+    "zeos.kind": "pipe.written",
+    "zeos.line": "pipe.written pipe=status tokens=4 text=[4 items]"
+   }
+  },
+  {
+   "name": "zeos.pipe.written",
+   "span": "s074",
+   "parent": "s001",
+   "kind": "INTERNAL",
+   "start_offset_ms": 1160.307,
+   "duration_ms": 0.014,
+   "status": "UNSET",
+   "attributes": {
+    "zeos.virtual_ns": 20000000,
+    "zeos.kind": "pipe.written",
+    "zeos.line": "pipe.written pipe=lidar tokens=3 text=person, detected, aisle-4"
+   }
+  },
+  {
+   "name": "zeos.vector.fired",
+   "span": "s075",
+   "parent": "s001",
+   "kind": "INTERNAL",
+   "start_offset_ms": 1160.39,
+   "duration_ms": 0.012,
+   "status": "UNSET",
+   "attributes": {
+    "zeos.virtual_ns": 20000000,
+    "zeos.kind": "vector.fired",
+    "zeos.line": "vector.fired vector=person-detected pipe=lidar handler=person-in-aisle priority=5 policy=coalesce"
+   }
+  },
+  {
+   "name": "zeos.job.spawned",
+   "span": "s076",
+   "parent": "s001",
+   "kind": "INTERNAL",
+   "start_offset_ms": 1160.536,
+   "duration_ms": 0.014,
+   "status": "UNSET",
+   "attributes": {
+    "zeos.virtual_ns": 20000000,
+    "zeos.job": 2,
+    "zeos.kind": "job.spawned",
+    "zeos.line": "job.spawned job=2 descriptor=person-in-aisle priority=5 owner=kernel integrity=2"
+   }
+  },
+  {
+   "name": "zeos.pipe.read",
+   "span": "s077",
+   "parent": "s001",
+   "kind": "INTERNAL",
+   "start_offset_ms": 1160.628,
+   "duration_ms": 0.012,
+   "status": "UNSET",
+   "attributes": {
+    "zeos.virtual_ns": 20000000,
+    "zeos.job": 2,
+    "zeos.kind": "pipe.read",
+    "zeos.line": "pipe.read pipe=lidar job=2 tokens=3 text=person, detected, aisle-4"
+   }
+  },
+  {
+   "name": "zeos.job.state",
+   "span": "s078",
+   "parent": "s001",
+   "kind": "INTERNAL",
+   "start_offset_ms": 1160.713,
+   "duration_ms": 0.012,
+   "status": "UNSET",
+   "attributes": {
+    "zeos.virtual_ns": 21000000,
+    "zeos.job": 1,
+    "zeos.kind": "job.state",
+    "zeos.line": "job.state job=1 from_state=running to_state=suspended"
+   }
+  },
+  {
+   "name": "zeos.job.preempted",
+   "span": "s079",
+   "parent": "s001",
+   "kind": "INTERNAL",
+   "start_offset_ms": 1160.766,
+   "duration_ms": 0.011,
+   "status": "UNSET",
+   "attributes": {
+    "zeos.virtual_ns": 21000000,
+    "zeos.job": 1,
+    "zeos.kind": "job.preempted",
+    "zeos.line": "job.preempted job=1 by_job=2 by_priority=5 stack_depth=1"
+   }
+  },
+  {
+   "name": "zeos.job.state",
+   "span": "s080",
+   "parent": "s001",
+   "kind": "INTERNAL",
+   "start_offset_ms": 1160.814,
+   "duration_ms": 0.01,
+   "status": "UNSET",
+   "attributes": {
+    "zeos.virtual_ns": 21000000,
+    "zeos.job": 2,
+    "zeos.kind": "job.state",
+    "zeos.line": "job.state job=2 from_state=ready to_state=running"
+   }
+  },
+  {
+   "name": "zeos.job.dispatched",
+   "span": "s081",
+   "parent": "s001",
+   "kind": "INTERNAL",
+   "start_offset_ms": 1160.86,
+   "duration_ms": 0.01,
+   "status": "UNSET",
+   "attributes": {
+    "zeos.virtual_ns": 21000000,
+    "zeos.job": 2,
+    "zeos.kind": "job.dispatched",
+    "zeos.line": "job.dispatched job=2 priority=5"
+   }
+  },
+  {
+   "name": "zeos.machine.inject",
+   "span": "s082",
+   "parent": "s001",
+   "kind": "INTERNAL",
+   "start_offset_ms": 1161.011,
+   "duration_ms": 0.012,
+   "status": "UNSET",
+   "attributes": {
+    "zeos.virtual_ns": 21000000,
+    "zeos.job": 2,
+    "zeos.kind": "machine.inject",
+    "zeos.line": "machine.inject job=2 segment=6 pipe=kernel principal=kernel ring=1 integrity=1 tokens=29 text=[29 items]"
+   }
+  },
+  {
+   "name": "zeos.segment.opened",
+   "span": "s083",
+   "parent": "s001",
+   "kind": "INTERNAL",
+   "start_offset_ms": 1161.064,
+   "duration_ms": 0.01,
+   "status": "UNSET",
+   "attributes": {
+    "zeos.virtual_ns": 21000000,
+    "zeos.job": 2,
+    "zeos.kind": "segment.opened",
+    "zeos.line": "segment.opened job=2 segment=6 ring=1 integrity=1 perms=Perm.R|X|P"
+   }
+  },
+  {
+   "name": "zeos.segment.closed",
+   "span": "s084",
+   "parent": "s001",
+   "kind": "INTERNAL",
+   "start_offset_ms": 1161.109,
+   "duration_ms": 0.01,
+   "status": "UNSET",
+   "attributes": {
+    "zeos.virtual_ns": 21000000,
+    "zeos.job": 2,
+    "zeos.kind": "segment.closed",
+    "zeos.line": "segment.closed job=2 segment=6 end=29"
+   }
+  },
+  {
+   "name": "zeos.mask.updated",
+   "span": "s085",
+   "parent": "s001",
+   "kind": "INTERNAL",
+   "start_offset_ms": 1161.173,
+   "duration_ms": 29.533,
+   "status": "UNSET",
+   "attributes": {
+    "zeos.virtual_ns": 21000000,
+    "zeos.job": 2,
+    "zeos.kind": "mask.updated",
+    "zeos.line": "mask.updated job=2 allowed_blocks=3"
+   }
+  },
+  {
+   "name": "zeos.machine.block_boundary",
+   "span": "s086",
+   "parent": "s001",
+   "kind": "INTERNAL",
+   "start_offset_ms": 1190.85,
+   "duration_ms": 0.021,
+   "status": "UNSET",
+   "attributes": {
+    "zeos.virtual_ns": 21000000,
+    "zeos.job": 2,
+    "zeos.kind": "machine.block_boundary",
+    "zeos.line": "machine.block_boundary job=2 block=1 padding_tokens=3"
+   }
+  },
+  {
+   "name": "zeos.machine.inject",
+   "span": "s087",
+   "parent": "s001",
+   "kind": "INTERNAL",
+   "start_offset_ms": 1190.982,
+   "duration_ms": 0.017,
+   "status": "UNSET",
+   "attributes": {
+    "zeos.virtual_ns": 21000000,
+    "zeos.job": 2,
+    "zeos.kind": "machine.inject",
+    "zeos.line": "machine.inject job=2 segment=7 pipe=lidar principal=device ring=2 integrity=2 tokens=3 text=person, detected, aisle-4"
+   }
+  },
+  {
+   "name": "zeos.segment.opened",
+   "span": "s088",
+   "parent": "s001",
+   "kind": "INTERNAL",
+   "start_offset_ms": 1191.052,
+   "duration_ms": 0.014,
+   "status": "UNSET",
+   "attributes": {
+    "zeos.virtual_ns": 21000000,
+    "zeos.job": 2,
+    "zeos.kind": "segment.opened",
+    "zeos.line": "segment.opened job=2 segment=7 ring=2 integrity=2 perms=Perm.R|X"
+   }
+  },
+  {
+   "name": "zeos.segment.closed",
+   "span": "s089",
+   "parent": "s001",
+   "kind": "INTERNAL",
+   "start_offset_ms": 1191.106,
+   "duration_ms": 0.011,
+   "status": "UNSET",
+   "attributes": {
+    "zeos.virtual_ns": 21000000,
+    "zeos.job": 2,
+    "zeos.kind": "segment.closed",
+    "zeos.line": "segment.closed job=2 segment=7 start=32 end=35"
+   }
+  },
+  {
+   "name": "zeos.mask.updated",
+   "span": "s090",
+   "parent": "s001",
+   "kind": "INTERNAL",
+   "start_offset_ms": 1191.178,
+   "duration_ms": 0.012,
+   "status": "UNSET",
+   "attributes": {
+    "zeos.virtual_ns": 21000000,
+    "zeos.job": 2,
+    "zeos.kind": "mask.updated",
+    "zeos.line": "mask.updated job=2 allowed_blocks=4"
+   }
+  },
+  {
+   "name": "zeos.machine.block_boundary",
+   "span": "s091",
+   "parent": "s001",
+   "kind": "INTERNAL",
+   "start_offset_ms": 1191.281,
+   "duration_ms": 0.013,
+   "status": "UNSET",
+   "attributes": {
+    "zeos.virtual_ns": 22000000,
+    "zeos.job": 2,
+    "zeos.kind": "machine.block_boundary",
+    "zeos.line": "machine.block_boundary job=2 block=2 padding_tokens=13"
+   }
+  },
+  {
+   "name": "zeos.machine.decode",
+   "span": "s092",
+   "parent": "s001",
+   "kind": "INTERNAL",
+   "start_offset_ms": 1191.425,
+   "duration_ms": 0.013,
+   "status": "UNSET",
+   "attributes": {
+    "zeos.virtual_ns": 22000000,
+    "zeos.job": 2,
+    "zeos.kind": "machine.decode",
+    "zeos.line": "machine.decode job=2 segment=8 tokens=1 text=write"
+   }
+  },
+  {
+   "name": "zeos.machine.block_boundary",
+   "span": "s093",
+   "parent": "s001",
+   "kind": "INTERNAL",
+   "start_offset_ms": 1191.518,
+   "duration_ms": 0.012,
+   "status": "UNSET",
+   "attributes": {
+    "zeos.virtual_ns": 22000000,
+    "zeos.job": 2,
+    "zeos.kind": "machine.block_boundary",
+    "zeos.line": "machine.block_boundary job=2 block=3"
+   }
+  },
+  {
+   "name": "zeos.vm.working_set",
+   "span": "s094",
+   "parent": "s001",
+   "kind": "INTERNAL",
+   "start_offset_ms": 1191.587,
+   "duration_ms": 0.011,
+   "status": "UNSET",
+   "attributes": {
+    "zeos.virtual_ns": 22000000,
+    "zeos.job": 2,
+    "zeos.kind": "vm.working_set",
+    "zeos.line": "vm.working_set job=2 size_tokens=1 segments=1"
+   }
+  },
+  {
+   "name": "zeos.mask.updated",
+   "span": "s095",
+   "parent": "s001",
+   "kind": "INTERNAL",
+   "start_offset_ms": 1191.656,
+   "duration_ms": 0.011,
+   "status": "UNSET",
+   "attributes": {
+    "zeos.virtual_ns": 22000000,
+    "zeos.job": 2,
+    "zeos.kind": "mask.updated",
+    "zeos.line": "mask.updated job=2 allowed_blocks=4"
+   }
+  },
+  {
+   "name": "zeos.machine.decode",
+   "span": "s096",
+   "parent": "s001",
+   "kind": "INTERNAL",
+   "start_offset_ms": 1191.749,
+   "duration_ms": 0.012,
+   "status": "UNSET",
+   "attributes": {
+    "zeos.virtual_ns": 23000000,
+    "zeos.job": 2,
+    "zeos.kind": "machine.decode",
+    "zeos.line": "machine.decode job=2 segment=8 tokens=1 text= drive"
+   }
+  },
+  {
+   "name": "zeos.machine.decode",
+   "span": "s097",
+   "parent": "s001",
+   "kind": "INTERNAL",
+   "start_offset_ms": 1191.867,
+   "duration_ms": 0.013,
+   "status": "UNSET",
+   "attributes": {
+    "zeos.virtual_ns": 24000000,
+    "zeos.job": 2,
+    "zeos.kind": "machine.decode",
+    "zeos.line": "machine.decode job=2 segment=8 tokens=1 text= stop"
+   }
+  },
+  {
+   "name": "zeos.machine.decode",
+   "span": "s098",
+   "parent": "s001",
+   "kind": "INTERNAL",
+   "start_offset_ms": 1191.985,
+   "duration_ms": 0.013,
+   "status": "UNSET",
+   "attributes": {
+    "zeos.virtual_ns": 25000000,
+    "zeos.job": 2,
+    "zeos.kind": "machine.decode",
+    "zeos.line": "machine.decode job=2 segment=8 tokens=1 text= reason=person-in-aisle;"
+   }
+  },
+  {
+   "name": "zeos.capability.checked",
+   "span": "s099",
+   "parent": "s001",
+   "kind": "INTERNAL",
+   "start_offset_ms": 1192.088,
+   "duration_ms": 0.012,
+   "status": "UNSET",
+   "attributes": {
+    "zeos.virtual_ns": 25000000,
+    "zeos.job": 2,
+    "zeos.kind": "capability.checked",
+    "zeos.line": "capability.checked job=2 pipe=drive effective_integrity=2 min_integrity=2 allowed=True"
+   }
+  },
+  {
+   "name": "zeos.pipe.written",
+   "span": "s100",
+   "parent": "s001",
+   "kind": "INTERNAL",
+   "start_offset_ms": 1192.152,
+   "duration_ms": 0.011,
+   "status": "UNSET",
+   "attributes": {
+    "zeos.virtual_ns": 25000000,
+    "zeos.job": 2,
+    "zeos.kind": "pipe.written",
+    "zeos.line": "pipe.written pipe=drive job=2 tokens=2 text=stop, reason=person-in-aisle"
+   }
+  },
+  {
+   "name": "zeos.pipe.drained",
+   "span": "s101",
+   "parent": "s001",
+   "kind": "INTERNAL",
+   "start_offset_ms": 1192.229,
+   "duration_ms": 0.012,
+   "status": "UNSET",
+   "attributes": {
+    "zeos.virtual_ns": 25000000,
+    "zeos.kind": "pipe.drained",
+    "zeos.line": "pipe.drained pipe=drive tokens=2"
+   }
+  },
+  {
+   "name": "POST",
+   "span": "s102",
+   "parent": "s001",
+   "kind": "CLIENT",
+   "start_offset_ms": 1192.848,
+   "duration_ms": 230.096,
+   "status": "UNSET",
+   "attributes": {
+    "aws.remote.operation": "POST /mcp",
+    "http.status_code": 200,
+    "http.method": "POST"
+   }
+  },
+  {
+   "name": "gateway.tools/call",
+   "span": "s103",
+   "parent": "s001",
+   "kind": "INTERNAL",
+   "start_offset_ms": 1423.783,
+   "duration_ms": 0.033,
+   "status": "UNSET",
+   "attributes": {
+    "zeos.virtual_ms": 25,
+    "gateway.denied_by": "",
+    "gateway.tool": "drive___stop",
+    "gateway.allowed": true
+   }
+  },
+  {
+   "name": "zeos.pipe.written",
+   "span": "s104",
+   "parent": "s001",
+   "kind": "INTERNAL",
+   "start_offset_ms": 1423.908,
+   "duration_ms": 0.016,
+   "status": "UNSET",
+   "attributes": {
+    "zeos.virtual_ns": 25000000,
+    "zeos.kind": "pipe.written",
+    "zeos.line": "pipe.written pipe=status tokens=4 text=[4 items]"
+   }
+  },
+  {
+   "name": "zeos.pipe.written",
+   "span": "s105",
+   "parent": "s001",
+   "kind": "INTERNAL",
+   "start_offset_ms": 1424.005,
+   "duration_ms": 0.015,
+   "status": "UNSET",
+   "attributes": {
+    "zeos.virtual_ns": 25000000,
+    "zeos.kind": "pipe.written",
+    "zeos.line": "pipe.written pipe=wms.aisle-4 tokens=1 text=blocked latched=True"
+   }
+  },
+  {
+   "name": "zeos.world.written",
+   "span": "s106",
+   "parent": "s001",
+   "kind": "INTERNAL",
+   "start_offset_ms": 1424.084,
+   "duration_ms": 0.013,
+   "status": "UNSET",
+   "attributes": {
+    "zeos.virtual_ns": 25000000,
+    "zeos.kind": "world.written",
+    "zeos.line": "world.written obj=aisle.4 before=clear after=blocked"
+   }
+  },
+  {
+   "name": "zeos.pipe.written",
+   "span": "s107",
+   "parent": "s001",
+   "kind": "INTERNAL",
+   "start_offset_ms": 1424.174,
+   "duration_ms": 0.014,
+   "status": "UNSET",
+   "attributes": {
+    "zeos.virtual_ns": 25000000,
+    "zeos.kind": "pipe.written",
+    "zeos.line": "pipe.written pipe=wms.tote-T17 tokens=1 text=B7 latched=True"
+   }
+  },
+  {
+   "name": "zeos.world.written",
+   "span": "s108",
+   "parent": "s001",
+   "kind": "INTERNAL",
+   "start_offset_ms": 1424.248,
+   "duration_ms": 0.013,
+   "status": "UNSET",
+   "attributes": {
+    "zeos.virtual_ns": 25000000,
+    "zeos.kind": "world.written",
+    "zeos.line": "world.written obj=tote.T17 before=A3 after=B7"
+   }
+  },
+  {
+   "name": "zeos.machine.decode",
+   "span": "s109",
+   "parent": "s001",
+   "kind": "INTERNAL",
+   "start_offset_ms": 1424.452,
+   "duration_ms": 0.016,
+   "status": "UNSET",
+   "attributes": {
+    "zeos.virtual_ns": 26000000,
+    "zeos.job": 2,
+    "zeos.kind": "machine.decode",
+    "zeos.line": "machine.decode job=2 segment=8 tokens=1 text= exit;"
+   }
+  },
+  {
+   "name": "zeos.job.state",
+   "span": "s110",
+   "parent": "s001",
+   "kind": "INTERNAL",
+   "start_offset_ms": 1424.576,
+   "duration_ms": 0.014,
+   "status": "UNSET",
+   "attributes": {
+    "zeos.virtual_ns": 26000000,
+    "zeos.job": 2,
+    "zeos.kind": "job.state",
+    "zeos.line": "job.state job=2 from_state=running to_state=done"
+   }
+  },
+  {
+   "name": "zeos.job.completed",
+   "span": "s111",
+   "parent": "s001",
+   "kind": "INTERNAL",
+   "start_offset_ms": 1424.629,
+   "duration_ms": 0.011,
+   "status": "UNSET",
+   "attributes": {
+    "zeos.virtual_ns": 26000000,
+    "zeos.job": 2,
+    "zeos.kind": "job.completed",
+    "zeos.line": "job.completed job=2 tokens_used=5"
+   }
+  },
+  {
+   "name": "zeos.job.state",
+   "span": "s112",
+   "parent": "s001",
+   "kind": "INTERNAL",
+   "start_offset_ms": 1424.725,
+   "duration_ms": 0.012,
+   "status": "UNSET",
+   "attributes": {
+    "zeos.virtual_ns": 27000000,
+    "zeos.job": 1,
+    "zeos.kind": "job.state",
+    "zeos.line": "job.state job=1 from_state=suspended to_state=ready"
+   }
+  },
+  {
+   "name": "zeos.job.state",
+   "span": "s113",
+   "parent": "s001",
+   "kind": "INTERNAL",
+   "start_offset_ms": 1424.78,
+   "duration_ms": 0.012,
+   "status": "UNSET",
+   "attributes": {
+    "zeos.virtual_ns": 27000000,
+    "zeos.job": 1,
+    "zeos.kind": "job.state",
+    "zeos.line": "job.state job=1 from_state=ready to_state=running"
+   }
+  },
+  {
+   "name": "zeos.job.dispatched",
+   "span": "s114",
+   "parent": "s001",
+   "kind": "INTERNAL",
+   "start_offset_ms": 1424.827,
+   "duration_ms": 0.01,
+   "status": "UNSET",
+   "attributes": {
+    "zeos.virtual_ns": 27000000,
+    "zeos.job": 1,
+    "zeos.kind": "job.dispatched",
+    "zeos.line": "job.dispatched job=1 priority=80"
+   }
+  },
+  {
+   "name": "zeos.machine.block_boundary",
+   "span": "s115",
+   "parent": "s001",
+   "kind": "INTERNAL",
+   "start_offset_ms": 1424.997,
+   "duration_ms": 0.015,
+   "status": "UNSET",
+   "attributes": {
+    "zeos.virtual_ns": 27000000,
+    "zeos.job": 1,
+    "zeos.kind": "machine.block_boundary",
+    "zeos.line": "machine.block_boundary job=1 block=11 padding_tokens=14"
+   }
+  },
+  {
+   "name": "zeos.machine.inject",
+   "span": "s116",
+   "parent": "s001",
+   "kind": "INTERNAL",
+   "start_offset_ms": 1425.11,
+   "duration_ms": 0.012,
+   "status": "UNSET",
+   "attributes": {
+    "zeos.virtual_ns": 27000000,
+    "zeos.job": 1,
+    "zeos.kind": "machine.inject",
+    "zeos.line": "machine.inject job=1 segment=9 pipe=kernel principal=device ring=2 integrity=2 tokens=24 text=[24 items]"
+   }
+  },
+  {
+   "name": "zeos.segment.opened",
+   "span": "s117",
+   "parent": "s001",
+   "kind": "INTERNAL",
+   "start_offset_ms": 1425.162,
+   "duration_ms": 0.107,
+   "status": "UNSET",
+   "attributes": {
+    "zeos.virtual_ns": 27000000,
+    "zeos.job": 1,
+    "zeos.kind": "segment.opened",
+    "zeos.line": "segment.opened job=1 segment=9 ring=2 integrity=2 perms=Perm.R|X"
+   }
+  },
+  {
+   "name": "zeos.segment.closed",
+   "span": "s118",
+   "parent": "s001",
+   "kind": "INTERNAL",
+   "start_offset_ms": 1425.313,
+   "duration_ms": 0.011,
+   "status": "UNSET",
+   "attributes": {
+    "zeos.virtual_ns": 27000000,
+    "zeos.job": 1,
+    "zeos.kind": "segment.closed",
+    "zeos.line": "segment.closed job=1 segment=9 start=192 end=216"
+   }
+  },
+  {
+   "name": "zeos.mask.updated",
+   "span": "s119",
+   "parent": "s001",
+   "kind": "INTERNAL",
+   "start_offset_ms": 1425.396,
+   "duration_ms": 0.011,
+   "status": "UNSET",
+   "attributes": {
+    "zeos.virtual_ns": 27000000,
+    "zeos.job": 1,
+    "zeos.kind": "mask.updated",
+    "zeos.line": "mask.updated job=1 allowed_blocks=15"
+   }
+  },
+  {
+   "name": "zeos.job.resumed",
+   "span": "s120",
+   "parent": "s001",
+   "kind": "INTERNAL",
+   "start_offset_ms": 1425.467,
+   "duration_ms": 0.011,
+   "status": "UNSET",
+   "attributes": {
+    "zeos.virtual_ns": 27000000,
+    "zeos.job": 1,
+    "zeos.kind": "job.resumed",
+    "zeos.line": "job.resumed job=1 resume_kind=resume_dirty suspended_ns=6000000 dirty=StateDelta(obj='aisle.4', before='clear', after='blocked'..."
+   }
+  },
+  {
+   "name": "zeos.machine.block_boundary",
+   "span": "s121",
+   "parent": "s001",
+   "kind": "INTERNAL",
+   "start_offset_ms": 1425.531,
+   "duration_ms": 0.011,
+   "status": "UNSET",
+   "attributes": {
+    "zeos.virtual_ns": 27000000,
+    "zeos.job": 1,
+    "zeos.kind": "machine.block_boundary",
+    "zeos.line": "machine.block_boundary job=1 block=13 padding_tokens=8"
+   }
+  },
+  {
+   "name": "zeos.machine.decode",
+   "span": "s122",
+   "parent": "s001",
+   "kind": "INTERNAL",
+   "start_offset_ms": 1425.798,
+   "duration_ms": 0.012,
+   "status": "UNSET",
+   "attributes": {
+    "zeos.virtual_ns": 27000000,
+    "zeos.job": 1,
+    "zeos.kind": "machine.decode",
+    "zeos.line": "machine.decode job=1 segment=10 tokens=1 text= say"
+   }
+  },
+  {
+   "name": "zeos.machine.block_boundary",
+   "span": "s123",
+   "parent": "s001",
+   "kind": "INTERNAL",
+   "start_offset_ms": 1425.905,
+   "duration_ms": 0.012,
+   "status": "UNSET",
+   "attributes": {
+    "zeos.virtual_ns": 27000000,
+    "zeos.job": 1,
+    "zeos.kind": "machine.block_boundary",
+    "zeos.line": "machine.block_boundary job=1 block=14"
+   }
+  },
+  {
+   "name": "zeos.vm.working_set",
+   "span": "s124",
+   "parent": "s001",
+   "kind": "INTERNAL",
+   "start_offset_ms": 1425.981,
+   "duration_ms": 0.011,
+   "status": "UNSET",
+   "attributes": {
+    "zeos.virtual_ns": 27000000,
+    "zeos.job": 1,
+    "zeos.kind": "vm.working_set",
+    "zeos.line": "vm.working_set job=1 size_tokens=153 segments=5"
+   }
+  },
+  {
+   "name": "zeos.mask.updated",
+   "span": "s125",
+   "parent": "s001",
+   "kind": "INTERNAL",
+   "start_offset_ms": 1426.063,
+   "duration_ms": 0.01,
+   "status": "UNSET",
+   "attributes": {
+    "zeos.virtual_ns": 27000000,
+    "zeos.job": 1,
+    "zeos.kind": "mask.updated",
+    "zeos.line": "mask.updated job=1 allowed_blocks=15"
+   }
+  },
+  {
+   "name": "zeos.machine.decode",
+   "span": "s126",
+   "parent": "s001",
+   "kind": "INTERNAL",
+   "start_offset_ms": 1426.147,
+   "duration_ms": 0.011,
+   "status": "UNSET",
+   "attributes": {
+    "zeos.virtual_ns": 28000000,
+    "zeos.job": 1,
+    "zeos.kind": "machine.decode",
+    "zeos.line": "machine.decode job=1 segment=10 tokens=1 text= aisle-4"
+   }
+  },
+  {
+   "name": "zeos.machine.decode",
+   "span": "s127",
+   "parent": "s001",
+   "kind": "INTERNAL",
+   "start_offset_ms": 1426.271,
+   "duration_ms": 0.013,
+   "status": "UNSET",
+   "attributes": {
+    "zeos.virtual_ns": 29000000,
+    "zeos.job": 1,
+    "zeos.kind": "machine.decode",
+    "zeos.line": "machine.decode job=1 segment=10 tokens=1 text= blocked"
+   }
+  },
+  {
+   "name": "zeos.machine.decode",
+   "span": "s128",
+   "parent": "s001",
+   "kind": "INTERNAL",
+   "start_offset_ms": 1426.396,
+   "duration_ms": 0.013,
+   "status": "UNSET",
+   "attributes": {
+    "zeos.virtual_ns": 30000000,
+    "zeos.job": 1,
+    "zeos.kind": "machine.decode",
+    "zeos.line": "machine.decode job=1 segment=10 tokens=1 text= and"
+   }
+  },
+  {
+   "name": "zeos.machine.decode",
+   "span": "s129",
+   "parent": "s001",
+   "kind": "INTERNAL",
+   "start_offset_ms": 1426.511,
+   "duration_ms": 0.013,
+   "status": "UNSET",
+   "attributes": {
+    "zeos.virtual_ns": 31000000,
+    "zeos.job": 1,
+    "zeos.kind": "machine.decode",
+    "zeos.line": "machine.decode job=1 segment=10 tokens=1 text= T17"
+   }
+  },
+  {
+   "name": "zeos.machine.decode",
+   "span": "s130",
+   "parent": "s001",
+   "kind": "INTERNAL",
+   "start_offset_ms": 1426.618,
+   "duration_ms": 0.013,
+   "status": "UNSET",
+   "attributes": {
+    "zeos.virtual_ns": 32000000,
+    "zeos.job": 1,
+    "zeos.kind": "machine.decode",
+    "zeos.line": "machine.decode job=1 segment=10 tokens=1 text= now"
+   }
+  },
+  {
+   "name": "zeos.machine.decode",
+   "span": "s131",
+   "parent": "s001",
+   "kind": "INTERNAL",
+   "start_offset_ms": 1426.735,
+   "duration_ms": 0.012,
+   "status": "UNSET",
+   "attributes": {
+    "zeos.virtual_ns": 33000000,
+    "zeos.job": 1,
+    "zeos.kind": "machine.decode",
+    "zeos.line": "machine.decode job=1 segment=10 tokens=1 text= at"
+   }
+  },
+  {
+   "name": "zeos.machine.decode",
+   "span": "s132",
+   "parent": "s001",
+   "kind": "INTERNAL",
+   "start_offset_ms": 1426.847,
+   "duration_ms": 0.012,
+   "status": "UNSET",
+   "attributes": {
+    "zeos.virtual_ns": 34000000,
+    "zeos.job": 1,
+    "zeos.kind": "machine.decode",
+    "zeos.line": "machine.decode job=1 segment=10 tokens=1 text= B7;"
+   }
+  },
+  {
+   "name": "zeos.machine.decode",
+   "span": "s133",
+   "parent": "s001",
+   "kind": "INTERNAL",
+   "start_offset_ms": 1427.134,
+   "duration_ms": 0.013,
+   "status": "UNSET",
+   "attributes": {
+    "zeos.virtual_ns": 35000000,
+    "zeos.job": 1,
+    "zeos.kind": "machine.decode",
+    "zeos.line": "machine.decode job=1 segment=10 tokens=1 text= write"
+   }
+  },
+  {
+   "name": "zeos.machine.decode",
+   "span": "s134",
+   "parent": "s001",
+   "kind": "INTERNAL",
+   "start_offset_ms": 1427.247,
+   "duration_ms": 0.016,
+   "status": "UNSET",
+   "attributes": {
+    "zeos.virtual_ns": 36000000,
+    "zeos.job": 1,
+    "zeos.kind": "machine.decode",
+    "zeos.line": "machine.decode job=1 segment=10 tokens=1 text= drive"
+   }
+  },
+  {
+   "name": "zeos.machine.decode",
+   "span": "s135",
+   "parent": "s001",
+   "kind": "INTERNAL",
+   "start_offset_ms": 1427.359,
+   "duration_ms": 0.013,
+   "status": "UNSET",
+   "attributes": {
+    "zeos.virtual_ns": 37000000,
+    "zeos.job": 1,
+    "zeos.kind": "machine.decode",
+    "zeos.line": "machine.decode job=1 segment=10 tokens=1 text= move"
+   }
+  },
+  {
+   "name": "zeos.machine.decode",
+   "span": "s136",
+   "parent": "s001",
+   "kind": "INTERNAL",
+   "start_offset_ms": 1427.467,
+   "duration_ms": 0.035,
+   "status": "UNSET",
+   "attributes": {
+    "zeos.virtual_ns": 38000000,
+    "zeos.job": 1,
+    "zeos.kind": "machine.decode",
+    "zeos.line": "machine.decode job=1 segment=10 tokens=1 text= to=B7"
+   }
+  },
+  {
+   "name": "zeos.machine.decode",
+   "span": "s137",
+   "parent": "s001",
+   "kind": "INTERNAL",
+   "start_offset_ms": 1427.627,
+   "duration_ms": 0.015,
+   "status": "UNSET",
+   "attributes": {
+    "zeos.virtual_ns": 39000000,
+    "zeos.job": 1,
+    "zeos.kind": "machine.decode",
+    "zeos.line": "machine.decode job=1 segment=10 tokens=1 text= speed_mm_s=1200;"
+   }
+  },
+  {
+   "name": "zeos.capability.checked",
+   "span": "s138",
+   "parent": "s001",
+   "kind": "INTERNAL",
+   "start_offset_ms": 1427.75,
+   "duration_ms": 0.013,
+   "status": "UNSET",
+   "attributes": {
+    "zeos.virtual_ns": 39000000,
+    "zeos.job": 1,
+    "zeos.kind": "capability.checked",
+    "zeos.line": "capability.checked job=1 pipe=drive effective_integrity=3 min_integrity=3 allowed=True"
+   }
+  },
+  {
+   "name": "zeos.pipe.written",
+   "span": "s139",
+   "parent": "s001",
+   "kind": "INTERNAL",
+   "start_offset_ms": 1427.815,
+   "duration_ms": 0.011,
+   "status": "UNSET",
+   "attributes": {
+    "zeos.virtual_ns": 39000000,
+    "zeos.job": 1,
+    "zeos.kind": "pipe.written",
+    "zeos.line": "pipe.written pipe=drive job=1 tokens=3 text=move, to=B7, speed_mm_s=1200"
+   }
+  },
+  {
+   "name": "zeos.pipe.drained",
+   "span": "s140",
+   "parent": "s001",
+   "kind": "INTERNAL",
+   "start_offset_ms": 1427.882,
+   "duration_ms": 0.011,
+   "status": "UNSET",
+   "attributes": {
+    "zeos.virtual_ns": 39000000,
+    "zeos.kind": "pipe.drained",
+    "zeos.line": "pipe.drained pipe=drive tokens=3"
+   }
+  },
+  {
+   "name": "POST",
+   "span": "s141",
+   "parent": "s001",
+   "kind": "CLIENT",
+   "start_offset_ms": 1428.484,
+   "duration_ms": 192.325,
+   "status": "UNSET",
+   "attributes": {
+    "aws.remote.operation": "POST /mcp",
+    "http.status_code": 200,
+    "http.method": "POST"
+   }
+  },
+  {
+   "name": "gateway.tools/call",
+   "span": "s142",
+   "parent": "s001",
+   "kind": "INTERNAL",
+   "start_offset_ms": 1621.718,
+   "duration_ms": 0.039,
+   "status": "UNSET",
+   "attributes": {
+    "zeos.virtual_ms": 39,
+    "gateway.denied_by": "",
+    "gateway.tool": "drive___move",
+    "gateway.allowed": true
+   }
+  },
+  {
+   "name": "zeos.pipe.written",
+   "span": "s143",
+   "parent": "s001",
+   "kind": "INTERNAL",
+   "start_offset_ms": 1621.852,
+   "duration_ms": 0.016,
+   "status": "UNSET",
+   "attributes": {
+    "zeos.virtual_ns": 39000000,
+    "zeos.kind": "pipe.written",
+    "zeos.line": "pipe.written pipe=status tokens=4 text=[4 items]"
+   }
+  },
+  {
+   "name": "zeos.machine.decode",
+   "span": "s144",
+   "parent": "s001",
+   "kind": "INTERNAL",
+   "start_offset_ms": 1622.195,
+   "duration_ms": 0.017,
+   "status": "UNSET",
+   "attributes": {
+    "zeos.virtual_ns": 40000000,
+    "zeos.job": 1,
+    "zeos.kind": "machine.decode",
+    "zeos.line": "machine.decode job=1 segment=10 tokens=1 text= write"
+   }
+  },
+  {
+   "name": "zeos.machine.decode",
+   "span": "s145",
+   "parent": "s001",
+   "kind": "INTERNAL",
+   "start_offset_ms": 1622.358,
+   "duration_ms": 0.015,
+   "status": "UNSET",
+   "attributes": {
+    "zeos.virtual_ns": 41000000,
+    "zeos.job": 1,
+    "zeos.kind": "machine.decode",
+    "zeos.line": "machine.decode job=1 segment=10 tokens=1 text= arm"
+   }
+  },
+  {
+   "name": "zeos.machine.decode",
+   "span": "s146",
+   "parent": "s001",
+   "kind": "INTERNAL",
+   "start_offset_ms": 1622.481,
+   "duration_ms": 0.014,
+   "status": "UNSET",
+   "attributes": {
+    "zeos.virtual_ns": 42000000,
+    "zeos.job": 1,
+    "zeos.kind": "machine.decode",
+    "zeos.line": "machine.decode job=1 segment=10 tokens=1 text= pick"
+   }
+  },
+  {
+   "name": "zeos.machine.block_boundary",
+   "span": "s147",
+   "parent": "s001",
+   "kind": "INTERNAL",
+   "start_offset_ms": 1622.579,
+   "duration_ms": 0.013,
+   "status": "UNSET",
+   "attributes": {
+    "zeos.virtual_ns": 42000000,
+    "zeos.job": 1,
+    "zeos.kind": "machine.block_boundary",
+    "zeos.line": "machine.block_boundary job=1 block=15"
+   }
+  },
+  {
+   "name": "zeos.vm.working_set",
+   "span": "s148",
+   "parent": "s001",
+   "kind": "INTERNAL",
+   "start_offset_ms": 1622.66,
+   "duration_ms": 0.012,
+   "status": "UNSET",
+   "attributes": {
+    "zeos.virtual_ns": 42000000,
+    "zeos.job": 1,
+    "zeos.kind": "vm.working_set",
+    "zeos.line": "vm.working_set job=1 size_tokens=193 segments=7"
+   }
+  },
+  {
+   "name": "zeos.mask.updated",
+   "span": "s149",
+   "parent": "s001",
+   "kind": "INTERNAL",
+   "start_offset_ms": 1622.747,
+   "duration_ms": 0.011,
+   "status": "UNSET",
+   "attributes": {
+    "zeos.virtual_ns": 42000000,
+    "zeos.job": 1,
+    "zeos.kind": "mask.updated",
+    "zeos.line": "mask.updated job=1 allowed_blocks=16"
+   }
+  },
+  {
+   "name": "zeos.machine.decode",
+   "span": "s150",
+   "parent": "s001",
+   "kind": "INTERNAL",
+   "start_offset_ms": 1622.868,
+   "duration_ms": 0.099,
+   "status": "UNSET",
+   "attributes": {
+    "zeos.virtual_ns": 43000000,
+    "zeos.job": 1,
+    "zeos.kind": "machine.decode",
+    "zeos.line": "machine.decode job=1 segment=11 tokens=1 text= tote=T17;"
+   }
+  },
+  {
+   "name": "zeos.capability.checked",
+   "span": "s151",
+   "parent": "s001",
+   "kind": "INTERNAL",
+   "start_offset_ms": 1623.093,
+   "duration_ms": 0.014,
+   "status": "UNSET",
+   "attributes": {
+    "zeos.virtual_ns": 43000000,
+    "zeos.job": 1,
+    "zeos.kind": "capability.checked",
+    "zeos.line": "capability.checked job=1 pipe=arm effective_integrity=3 min_integrity=3 allowed=True"
+   }
+  },
+  {
+   "name": "zeos.pipe.written",
+   "span": "s152",
+   "parent": "s001",
+   "kind": "INTERNAL",
+   "start_offset_ms": 1623.167,
+   "duration_ms": 0.012,
+   "status": "UNSET",
+   "attributes": {
+    "zeos.virtual_ns": 43000000,
+    "zeos.job": 1,
+    "zeos.kind": "pipe.written",
+    "zeos.line": "pipe.written pipe=arm job=1 tokens=2 text=pick, tote=T17"
+   }
+  },
+  {
+   "name": "zeos.pipe.drained",
+   "span": "s153",
+   "parent": "s001",
+   "kind": "INTERNAL",
+   "start_offset_ms": 1623.239,
+   "duration_ms": 0.012,
+   "status": "UNSET",
+   "attributes": {
+    "zeos.virtual_ns": 43000000,
+    "zeos.kind": "pipe.drained",
+    "zeos.line": "pipe.drained pipe=arm tokens=2"
+   }
+  },
+  {
+   "name": "POST",
+   "span": "s154",
+   "parent": "s001",
+   "kind": "CLIENT",
+   "start_offset_ms": 1623.844,
+   "duration_ms": 198.203,
+   "status": "UNSET",
+   "attributes": {
+    "aws.remote.operation": "POST /mcp",
+    "http.status_code": 200,
+    "http.method": "POST"
+   }
+  },
+  {
+   "name": "gateway.tools/call",
+   "span": "s155",
+   "parent": "s001",
+   "kind": "INTERNAL",
+   "start_offset_ms": 1822.919,
+   "duration_ms": 0.033,
+   "status": "UNSET",
+   "attributes": {
+    "zeos.virtual_ms": 43,
+    "gateway.denied_by": "",
+    "gateway.tool": "arm___pick",
+    "gateway.allowed": true
+   }
+  },
+  {
+   "name": "zeos.pipe.written",
+   "span": "s156",
+   "parent": "s001",
+   "kind": "INTERNAL",
+   "start_offset_ms": 1823.046,
+   "duration_ms": 0.015,
+   "status": "UNSET",
+   "attributes": {
+    "zeos.virtual_ns": 43000000,
+    "zeos.kind": "pipe.written",
+    "zeos.line": "pipe.written pipe=status tokens=4 text=[4 items]"
+   }
+  },
+  {
+   "name": "zeos.machine.decode",
+   "span": "s157",
+   "parent": "s001",
+   "kind": "INTERNAL",
+   "start_offset_ms": 1823.403,
+   "duration_ms": 0.017,
+   "status": "UNSET",
+   "attributes": {
+    "zeos.virtual_ns": 44000000,
+    "zeos.job": 1,
+    "zeos.kind": "machine.decode",
+    "zeos.line": "machine.decode job=1 segment=11 tokens=1 text= write"
+   }
+  },
+  {
+   "name": "zeos.machine.decode",
+   "span": "s158",
+   "parent": "s001",
+   "kind": "INTERNAL",
+   "start_offset_ms": 1823.578,
+   "duration_ms": 0.016,
+   "status": "UNSET",
+   "attributes": {
+    "zeos.virtual_ns": 45000000,
+    "zeos.job": 1,
+    "zeos.kind": "machine.decode",
+    "zeos.line": "machine.decode job=1 segment=11 tokens=1 text= drive"
+   }
+  },
+  {
+   "name": "zeos.machine.decode",
+   "span": "s159",
+   "parent": "s001",
+   "kind": "INTERNAL",
+   "start_offset_ms": 1823.71,
+   "duration_ms": 0.015,
+   "status": "UNSET",
+   "attributes": {
+    "zeos.virtual_ns": 46000000,
+    "zeos.job": 1,
+    "zeos.kind": "machine.decode",
+    "zeos.line": "machine.decode job=1 segment=11 tokens=1 text= move"
+   }
+  },
+  {
+   "name": "zeos.machine.decode",
+   "span": "s160",
+   "parent": "s001",
+   "kind": "INTERNAL",
+   "start_offset_ms": 1823.843,
+   "duration_ms": 0.013,
+   "status": "UNSET",
+   "attributes": {
+    "zeos.virtual_ns": 47000000,
+    "zeos.job": 1,
+    "zeos.kind": "machine.decode",
+    "zeos.line": "machine.decode job=1 segment=11 tokens=1 text= to=B4"
+   }
+  },
+  {
+   "name": "zeos.machine.decode",
+   "span": "s161",
+   "parent": "s001",
+   "kind": "INTERNAL",
+   "start_offset_ms": 1823.976,
+   "duration_ms": 0.013,
+   "status": "UNSET",
+   "attributes": {
+    "zeos.virtual_ns": 48000000,
+    "zeos.job": 1,
+    "zeos.kind": "machine.decode",
+    "zeos.line": "machine.decode job=1 segment=11 tokens=1 text= speed_mm_s=1200;"
+   }
+  },
+  {
+   "name": "zeos.capability.checked",
+   "span": "s162",
+   "parent": "s001",
+   "kind": "INTERNAL",
+   "start_offset_ms": 1824.107,
+   "duration_ms": 0.012,
+   "status": "UNSET",
+   "attributes": {
+    "zeos.virtual_ns": 48000000,
+    "zeos.job": 1,
+    "zeos.kind": "capability.checked",
+    "zeos.line": "capability.checked job=1 pipe=drive effective_integrity=3 min_integrity=3 allowed=True"
+   }
+  },
+  {
+   "name": "zeos.pipe.written",
+   "span": "s163",
+   "parent": "s001",
+   "kind": "INTERNAL",
+   "start_offset_ms": 1824.171,
+   "duration_ms": 0.011,
+   "status": "UNSET",
+   "attributes": {
+    "zeos.virtual_ns": 48000000,
+    "zeos.job": 1,
+    "zeos.kind": "pipe.written",
+    "zeos.line": "pipe.written pipe=drive job=1 tokens=3 text=move, to=B4, speed_mm_s=1200"
+   }
+  },
+  {
+   "name": "zeos.pipe.drained",
+   "span": "s164",
+   "parent": "s001",
+   "kind": "INTERNAL",
+   "start_offset_ms": 1824.245,
+   "duration_ms": 0.011,
+   "status": "UNSET",
+   "attributes": {
+    "zeos.virtual_ns": 48000000,
+    "zeos.kind": "pipe.drained",
+    "zeos.line": "pipe.drained pipe=drive tokens=3"
+   }
+  },
+  {
+   "name": "POST",
+   "span": "s165",
+   "parent": "s001",
+   "kind": "CLIENT",
+   "start_offset_ms": 1824.835,
+   "duration_ms": 163.267,
+   "status": "UNSET",
+   "attributes": {
+    "aws.remote.operation": "POST /mcp",
+    "http.status_code": 200,
+    "http.method": "POST"
+   }
+  },
+  {
+   "name": "gateway.tools/call",
+   "span": "s166",
+   "parent": "s001",
+   "kind": "INTERNAL",
+   "start_offset_ms": 1988.933,
+   "duration_ms": 0.033,
+   "status": "UNSET",
+   "attributes": {
+    "zeos.virtual_ms": 48,
+    "gateway.denied_by": "",
+    "gateway.tool": "drive___move",
+    "gateway.allowed": true
+   }
+  },
+  {
+   "name": "zeos.pipe.written",
+   "span": "s167",
+   "parent": "s001",
+   "kind": "INTERNAL",
+   "start_offset_ms": 1989.058,
+   "duration_ms": 0.015,
+   "status": "UNSET",
+   "attributes": {
+    "zeos.virtual_ns": 48000000,
+    "zeos.kind": "pipe.written",
+    "zeos.line": "pipe.written pipe=status tokens=4 text=[4 items]"
+   }
+  },
+  {
+   "name": "zeos.machine.decode",
+   "span": "s168",
+   "parent": "s001",
+   "kind": "INTERNAL",
+   "start_offset_ms": 1989.425,
+   "duration_ms": 0.018,
+   "status": "UNSET",
+   "attributes": {
+    "zeos.virtual_ns": 49000000,
+    "zeos.job": 1,
+    "zeos.kind": "machine.decode",
+    "zeos.line": "machine.decode job=1 segment=11 tokens=1 text= write"
+   }
+  },
+  {
+   "name": "zeos.machine.decode",
+   "span": "s169",
+   "parent": "s001",
+   "kind": "INTERNAL",
+   "start_offset_ms": 1989.595,
+   "duration_ms": 0.02,
+   "status": "UNSET",
+   "attributes": {
+    "zeos.virtual_ns": 50000000,
+    "zeos.job": 1,
+    "zeos.kind": "machine.decode",
+    "zeos.line": "machine.decode job=1 segment=11 tokens=1 text= arm"
+   }
+  },
+  {
+   "name": "zeos.machine.decode",
+   "span": "s170",
+   "parent": "s001",
+   "kind": "INTERNAL",
+   "start_offset_ms": 1989.73,
+   "duration_ms": 0.014,
+   "status": "UNSET",
+   "attributes": {
+    "zeos.virtual_ns": 51000000,
+    "zeos.job": 1,
+    "zeos.kind": "machine.decode",
+    "zeos.line": "machine.decode job=1 segment=11 tokens=1 text= place"
+   }
+  },
+  {
+   "name": "zeos.machine.decode",
+   "span": "s171",
+   "parent": "s001",
+   "kind": "INTERNAL",
+   "start_offset_ms": 1989.86,
+   "duration_ms": 0.013,
+   "status": "UNSET",
+   "attributes": {
+    "zeos.virtual_ns": 52000000,
+    "zeos.job": 1,
+    "zeos.kind": "machine.decode",
+    "zeos.line": "machine.decode job=1 segment=11 tokens=1 text= at=B4;"
+   }
+  },
+  {
+   "name": "zeos.capability.checked",
+   "span": "s172",
+   "parent": "s001",
+   "kind": "INTERNAL",
+   "start_offset_ms": 1989.99,
+   "duration_ms": 0.013,
+   "status": "UNSET",
+   "attributes": {
+    "zeos.virtual_ns": 52000000,
+    "zeos.job": 1,
+    "zeos.kind": "capability.checked",
+    "zeos.line": "capability.checked job=1 pipe=arm effective_integrity=3 min_integrity=3 allowed=True"
+   }
+  },
+  {
+   "name": "zeos.pipe.written",
+   "span": "s173",
+   "parent": "s001",
+   "kind": "INTERNAL",
+   "start_offset_ms": 1990.055,
+   "duration_ms": 0.011,
+   "status": "UNSET",
+   "attributes": {
+    "zeos.virtual_ns": 52000000,
+    "zeos.job": 1,
+    "zeos.kind": "pipe.written",
+    "zeos.line": "pipe.written pipe=arm job=1 tokens=2 text=place, at=B4"
+   }
+  },
+  {
+   "name": "zeos.pipe.drained",
+   "span": "s174",
+   "parent": "s001",
+   "kind": "INTERNAL",
+   "start_offset_ms": 1990.122,
+   "duration_ms": 0.011,
+   "status": "UNSET",
+   "attributes": {
+    "zeos.virtual_ns": 52000000,
+    "zeos.kind": "pipe.drained",
+    "zeos.line": "pipe.drained pipe=arm tokens=2"
+   }
+  },
+  {
+   "name": "POST",
+   "span": "s175",
+   "parent": "s001",
+   "kind": "CLIENT",
+   "start_offset_ms": 1990.71,
+   "duration_ms": 220.906,
+   "status": "UNSET",
+   "attributes": {
+    "aws.remote.operation": "POST /mcp",
+    "http.status_code": 200,
+    "http.method": "POST"
+   }
+  },
+  {
+   "name": "gateway.tools/call",
+   "span": "s176",
+   "parent": "s001",
+   "kind": "INTERNAL",
+   "start_offset_ms": 2212.488,
+   "duration_ms": 0.033,
+   "status": "UNSET",
+   "attributes": {
+    "zeos.virtual_ms": 52,
+    "gateway.denied_by": "",
+    "gateway.tool": "arm___place",
+    "gateway.allowed": true
+   }
+  },
+  {
+   "name": "zeos.pipe.written",
+   "span": "s177",
+   "parent": "s001",
+   "kind": "INTERNAL",
+   "start_offset_ms": 2212.745,
+   "duration_ms": 0.021,
+   "status": "UNSET",
+   "attributes": {
+    "zeos.virtual_ns": 52000000,
+    "zeos.kind": "pipe.written",
+    "zeos.line": "pipe.written pipe=status tokens=4 text=[4 items]"
+   }
+  },
+  {
+   "name": "zeos.machine.decode",
+   "span": "s178",
+   "parent": "s001",
+   "kind": "INTERNAL",
+   "start_offset_ms": 2213.145,
+   "duration_ms": 0.019,
+   "status": "UNSET",
+   "attributes": {
+    "zeos.virtual_ns": 53000000,
+    "zeos.job": 1,
+    "zeos.kind": "machine.decode",
+    "zeos.line": "machine.decode job=1 segment=11 tokens=1 text= exit;"
+   }
+  },
+  {
+   "name": "zeos.job.state",
+   "span": "s179",
+   "parent": "s001",
+   "kind": "INTERNAL",
+   "start_offset_ms": 2213.301,
+   "duration_ms": 0.015,
+   "status": "UNSET",
+   "attributes": {
+    "zeos.virtual_ns": 53000000,
+    "zeos.job": 1,
+    "zeos.kind": "job.state",
+    "zeos.line": "job.state job=1 from_state=running to_state=done"
+   }
+  },
+  {
+   "name": "zeos.job.completed",
+   "span": "s180",
+   "parent": "s001",
+   "kind": "INTERNAL",
+   "start_offset_ms": 2213.361,
+   "duration_ms": 0.012,
+   "status": "UNSET",
+   "attributes": {
+    "zeos.virtual_ns": 53000000,
+    "zeos.job": 1,
+    "zeos.kind": "job.completed",
+    "zeos.line": "job.completed job=1 tokens_used=47"
+   }
+  }
+ ]
+}
