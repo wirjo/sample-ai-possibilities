@@ -1,0 +1,49 @@
+# Every channel in the warehouse case, with the ring the kernel stamps on what
+# arrives. The ring comes from the pipe, never from the text on it.
+
+# Free text from the warehouse management system (WMS). Ring 3: it may inform
+# the planner, and a job that reads it drops to integrity 3.
+- name: work-orders
+  ring: EXTERNAL
+  principal: tool
+
+# The robot's own safety scanner. A write here fires the person-detected vector.
+- name: lidar
+  ring: TRUSTED
+  principal: device
+  device: true
+
+# Actuator pipes. Each is a sink: jobs write it, and the driver drains every
+# write to the AgentCore Gateway tool of the same name (drive___move, door___open, ...).
+- name: drive
+  ring: TRUSTED
+  principal: device
+  sink: true
+- name: arm
+  ring: TRUSTED
+  principal: device
+  sink: true
+- name: door
+  ring: TRUSTED
+  principal: device
+  sink: true
+
+# What the Gateway said about each actuation, one line per call, so the planner
+# can check an outcome with `read status;`.
+- name: status
+  ring: TRUSTED
+  principal: device
+  device: true
+
+# World state the WMS reports. A delivery here latches into the world object,
+# which is what puts it in a suspended job's resume diff.
+- name: wms.aisle-4
+  ring: TRUSTED
+  principal: device
+  device: true
+  world_object: aisle.4
+- name: wms.tote-T17
+  ring: TRUSTED
+  principal: device
+  device: true
+  world_object: tote.T17

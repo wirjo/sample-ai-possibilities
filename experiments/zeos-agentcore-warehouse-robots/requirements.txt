@@ -1,0 +1,11 @@
+# The exact versions this sample was tested with. The Runtime container installs
+# from this file; keep it in step with pyproject.toml.
+zeos @ git+https://github.com/metacognitionai/zeos.git@b912653b9f5aac84969bca43a152fb149b00dfb0
+anthropic[bedrock]==2.25.0
+boto3==1.45.8
+botocore==1.45.8
+httpx==0.29.0
+opentelemetry-api==1.45.2
+pyyaml==6.0.3
+bedrock-agentcore==1.30.0
+aws-opentelemetry-distro==0.24.0

@@ -1,0 +1,7 @@
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+*.egg-info/
+# Written by scripts/deploy.py: resource ids and URLs for this account.
+.deploy/

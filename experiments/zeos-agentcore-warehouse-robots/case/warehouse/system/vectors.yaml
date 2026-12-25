@@ -1,0 +1,7 @@
+# Which pipe fires which handler, at what priority. No goal polls the lidar.
+- vector: person-detected
+  source: lidar
+  handler: person-in-aisle
+  priority: 5
+  policy: coalesce
+  deadline: 50ms             # the budget for this binding; ZEOS records it, it does not enforce it yet

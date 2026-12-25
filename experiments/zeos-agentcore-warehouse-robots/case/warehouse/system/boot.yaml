@@ -1,0 +1,2 @@
+# Handlers are dispatched by their vectors, so only the goal boots.
+- move-totes
