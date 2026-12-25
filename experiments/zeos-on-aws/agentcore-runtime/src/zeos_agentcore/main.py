@@ -23,7 +23,7 @@ from typing import Any
 
 from bedrock_agentcore.runtime import BedrockAgentCoreApp
 
-from zeos_agentcore.runner import SeamNotWired, list_cases, run_case, stream_case
+from zeos_agentcore.runner import Delivery, SeamNotWired, list_cases, run_case, stream_case
 
 logging.basicConfig(level=os.environ.get("LOG_LEVEL", "INFO"))
 logger = logging.getLogger("zeos_agentcore")
@@ -50,6 +50,13 @@ def invoke(payload: dict[str, Any]):
                         knob, not just a safety cap)
       ``stream``    -- true to get the journal back as a Server-Sent Events
                         stream instead of one JSON document
+      ``deliveries`` -- external events to put on the case's pipes, as a list
+                        of ``{"pipe", "text", "at_tick"?}``. On a front-door
+                        pipe (``front_door``'s ``frontdoor.mic`` or
+                        ``user.commands``) the text is compiled as an
+                        utterance from that pipe's principal, e.g.
+                        ``[{"pipe": "frontdoor.mic",
+                        "text": "bring me the window glass"}]``
 
     Returns the kernel's journal (one line per event, the same text
     ``zeos run`` or ``demo/counter/run.py`` would print on a laptop) plus a
@@ -60,8 +67,18 @@ def invoke(payload: dict[str, Any]):
     machine = str(payload.get("machine") or "scripted")
     max_ticks = int(payload.get("max_ticks") or 64)
     stream = bool(payload.get("stream", False))
+    try:
+        deliveries = [Delivery.from_payload(d) for d in payload.get("deliveries") or ()]
+    except (TypeError, ValueError) as exc:
+        return {"ok": False, "case": case, "machine": machine, "error": str(exc)}
 
-    logger.info("invocation: case=%s machine=%s stream=%s", case, machine, stream)
+    logger.info(
+        "invocation: case=%s machine=%s stream=%s deliveries=%d",
+        case,
+        machine,
+        stream,
+        len(deliveries),
+    )
 
     if case not in list_cases():
         return {
@@ -76,10 +93,10 @@ def invoke(payload: dict[str, Any]):
         # to ``invoke()`` return a generator, even the non-streaming branch
         # above, which is why the streaming path is factored into its own
         # generator function instead.
-        return _stream_response(case, machine, max_ticks)
+        return _stream_response(case, machine, max_ticks, deliveries)
 
     try:
-        result = run_case(case, machine=machine, max_ticks=max_ticks)
+        result = run_case(case, machine=machine, max_ticks=max_ticks, deliveries=deliveries)
     except SeamNotWired as exc:
         return {
             "ok": False,
@@ -98,15 +115,17 @@ def invoke(payload: dict[str, Any]):
         }
 
     response = result.as_dict()
-    response["ok"] = True
+    # A live run that stopped early (e.g. the model refused) still returns its
+    # journal, but is not reported as a clean run.
+    response["ok"] = result.error is None
     return response
 
 
-def _stream_response(case: str, machine: str, max_ticks: int):
+def _stream_response(case: str, machine: str, max_ticks: int, deliveries: list[Delivery]):
     import json
 
     try:
-        yield from stream_case(case, machine=machine, max_ticks=max_ticks)
+        yield from stream_case(case, machine=machine, max_ticks=max_ticks, deliveries=deliveries)
     except SeamNotWired as exc:
         yield "data: " + json.dumps(
             {"ok": False, "seam_status": "pending", "error": str(exc)}
