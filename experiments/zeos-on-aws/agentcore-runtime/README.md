@@ -244,7 +244,10 @@ the window glass"}]}`.
   (`zeos_agentcore_demo-ba1SgW8Ys0`), its ECR repo and its execution role were
   deleted at 2026-12-25T03:57Z (a teardown). `scripts/deploy.py`, unchanged,
   recreated all three under the same names; the runtime got a new id. The
-  `front_door_*_remote.json` evidence is from this fresh deploy. The older
+  `front_door_*_remote.json` evidence is from this fresh deploy (image built
+  from commit `040f00c`); the runtime was then updated in place to the review
+  fixes that followed (early-stop reporting in streams and logs, stricter
+  delivery validation), which do not touch the path those runs took. The older
   `edge_patrol` evidence (`invoke_output.json`, `invoke_bedrock_output.json`,
   `cloudwatch_sample.log`) was recorded against the original runtime.
 - **Resources, all tagged/named `zeos-agentcore-demo`:** ECR repo
