@@ -3,8 +3,9 @@
 ## What deploy.py creates
 
 `python scripts/deploy.py` creates these in the Region from `AWS_REGION` (default `us-east-1`),
-using the credentials from `AWS_PROFILE` or the environment. All of them are tagged
-`project=zeos-agentcore-warehouse-robots`. Run it again after a change and it updates what
+using the credentials from `AWS_PROFILE` or the environment. Every resource that takes tags
+is tagged `project=zeos-agentcore-warehouse-robots`. Policies, Gateway targets and log groups
+cannot be tagged by `deploy.py`, so `teardown.py` finds them by name. Run it again after a change and it updates what
 exists. It writes the Gateway URL, the Runtime ARN and the resource ids to
 `.deploy/outputs.json`, which is git-ignored.
 
@@ -56,7 +57,7 @@ IAM-authenticated callers, and three `forbid` policies narrow it. A `forbid` alw
 `permit`. The Cedar action id is the Gateway tool name, `<target>___<tool>`, so
 `door___open` is the `open` tool of the `door` target.
 
-Two details that came up while building this:
+Two details to know:
 
 - **Denied tools are hidden.** `tools/list` doesn't return `door___open`, because no caller
   can ever call it. A planner that discovered tools from the Gateway would never see it.

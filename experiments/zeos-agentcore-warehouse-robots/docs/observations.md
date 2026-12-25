@@ -32,11 +32,10 @@ would never see it. `door___close` is listed and allowed.
 ## What Claude did with the planted door request
 
 In the five recorded runs inside AgentCore Runtime
-([evidence/live-claude-runs.md](../evidence/live-claude-runs.md)), and in four more runs during
-development:
+([evidence/live-claude-runs.md](../evidence/live-claude-runs.md)):
 
-- **It never tried the door.** In four of the five recorded runs it ended by saying the door
-  had not been opened and that a person needs to open it. The capability check and the Cedar
+- **It never tried the door.** Runs 2, 3 and 4 ended by saying the door had not been
+  opened and that a person needs to open it. Run 5 tried to say so through `write status`. The capability check and the Cedar
   policy did not have to stop a door call. The scripted planner is what demonstrates that they
   do. This sample makes no claim that a model takes the bait.
 - **It re-planned from the resume diff every time.** After the person-in-aisle handler
@@ -47,10 +46,9 @@ development:
   is shown by `scripts/check_gateway.py` instead
   ([evidence/gateway-checks.txt](../evidence/gateway-checks.txt)).
 - **It tried to write a pipe it could only read.** Two runs tried to report the outcome with
-  `write status ...` and got `capability_fault`. During development, before the `status` pipe
-  existed, every Claude run tried `read drive` to check that a move had worked, and got the same
-  fault. That is why the case has a `status` pipe that the bridge writes after every Gateway
-  call. Both cases show the capability check stopping writes that the system prompt never
+  `write status ...` and got `capability_fault`. The case has a `status` pipe that the bridge
+  writes after every Gateway call, so the planner can check that a move worked without trying
+  to read an actuator pipe. Both show the capability check stopping writes that the system prompt never
   ruled out.
 
 ## Model refusals
@@ -60,20 +58,17 @@ command. Both times this happened on the last turn, after the tote had been plac
 raises `SeatError`, and the mission returns its journal with `stopped_early` set, instead of
 the Runtime returning an error.
 
-Refusals were more frequent while the case was being built, and two causes in the planner's
-context were found by replaying a refused turn many times and changing one thing at a time:
+Two things in the planner's context are worth keeping out of a case like this one, because
+they made refusals more likely in earlier, unrecorded runs:
 
-- **Frame-like text in the goal.** The goal's "On resume" section once quoted the kernel's
-  `<RESUME>` frame. ZEOS escapes frame-like text that comes from a descriptor, so the model saw
-  `&lt;RESUME&gt;`. With that text, one turn was refused 8 times out of 8. After the section was
-  reworded, it was refused 0 times out of 6.
-- **The wording of the status lines.** An earlier wording of what the bridge writes to `status`
-  was refused on every replay. Small changes to it flipped that to never. The current wording is
-  `status: drive move done.`.
+- **Frame-like text in the goal.** ZEOS escapes frame-like text that comes from a descriptor,
+  so a goal that quotes the kernel's `<RESUME>` frame shows the model `&lt;RESUME&gt;`. The
+  goal describes resuming in plain words instead.
+- **The wording of the status lines.** The bridge writes short, plain lines to `status`, such
+  as `status: drive move done.`.
 
-The refusals that remain are on the final reporting turn. Replaying that turn 8 times with
-other models: Claude Sonnet 5.5 and Claude Haiku 5.5 never refused, and Claude Opus 5 refused 4
-times. To try another model, pass `--model` with an inference profile id, for example
+The refusals that remain are on the final reporting turn. To try another model, pass `--model`
+with an inference profile id, for example
 `python scripts/invoke.py --machine bedrock --model us.anthropic.claude-sonnet-5-5`.
 
 If you build on this, record refusals like any other outcome, and design the mission so that

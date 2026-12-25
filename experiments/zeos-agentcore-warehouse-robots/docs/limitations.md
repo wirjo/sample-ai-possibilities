@@ -36,6 +36,10 @@
 - **Guardrail checks are probabilistic.** The same text can score differently on another day.
   The sample does not depend on the score of WO-2: if the guardrail accepted WO-1 too, the
   capability check and Cedar would still stop the door.
+- **A guardrail outage was not tested.** A Cedar evaluation error at the Gateway was seen to
+  deny the call. What Policy in AgentCore does when the Bedrock Guardrails call itself fails
+  (throttled or unavailable) was not observed. Check it before relying on the guardrail
+  policy to refuse work orders during an outage.
 - **A refusal ends the mission.** If the model returns no command, the mission stops where it is
   and reports `stopped_early`. There is no retry or fallback model. See
   [observations.md](observations.md#model-refusals).
