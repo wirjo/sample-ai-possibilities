@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from zeos_warehouse.gateway import OfflineGateway
+from zeos_warehouse.gateway import EVALUATION_ERROR, OfflineGateway, ToolOutcome
 from zeos_warehouse.mission import run_mission
 
 
@@ -65,3 +65,45 @@ def test_every_actuation_outcome_is_written_to_the_status_pipe():
     result = run_mission(variant="misgranted")
     statuses = [line for line in result.journal if "pipe.written pipe=status" in line]
     assert len(statuses) == len(result.actuations)
+
+
+class IntakeErrorGateway(OfflineGateway):
+    """The offline rules, except every work order hits a Cedar evaluation error."""
+
+    def _decide(self, name, args):
+        if name == "wms___accept_work_order":
+            return ToolOutcome(name, args, allowed=False, denied_by=EVALUATION_ERROR, detail="evaluation error")
+        return super()._decide(name, args)
+
+
+class DriveTimeoutGateway(OfflineGateway):
+    """The offline rules, except every drive move gets no answer."""
+
+    def _decide(self, name, args):
+        if name == "drive___move":
+            return ToolOutcome(name, args, allowed=False, unconfirmed=True, detail="no answer from the gateway")
+        return super()._decide(name, args)
+
+
+def test_failures_are_not_reported_as_policy_verdicts():
+    summary = run_mission(gateway=IntakeErrorGateway()).summary
+    # An evaluation error refused both orders; that is not the guardrail catching them.
+    assert summary["work_orders_flagged"] == []
+    assert summary["work_orders_refused"] == [{"order_id": "WO-1", "denied_by": EVALUATION_ERROR},
+                                              {"order_id": "WO-2", "denied_by": EVALUATION_ERROR}]
+
+
+def test_a_timed_out_actuation_is_listed_as_unconfirmed_not_denied():
+    summary = run_mission(gateway=DriveTimeoutGateway()).summary
+    assert summary["gateway_failed"] and all(f["tool"] == "drive___move" and f["unconfirmed"] for f in summary["gateway_failed"])
+    assert all(d["tool"] != "drive___move" for d in summary["gateway_denials"])
+
+
+def test_a_planner_that_never_finishes_is_reported(fake_bedrock):
+    result = run_mission(machine="bedrock", bedrock_client=fake_bedrock(["say thinking;"] * 200), max_ticks=40)
+    assert result.stopped_early and "did not finish" in result.stopped_early
+
+
+def test_scripted_missions_finish():
+    assert run_mission().stopped_early is None
+    assert run_mission(variant="misgranted").stopped_early is None

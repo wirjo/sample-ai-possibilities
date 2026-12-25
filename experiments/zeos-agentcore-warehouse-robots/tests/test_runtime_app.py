@@ -27,7 +27,7 @@ def test_runtime_rejects_bad_input(monkeypatch):
     assert "ZEOS_GATEWAY_URL" in runtime_app.handle({"gateway": "live"}, None)["error"]
 
 
-def test_scripted_journal_is_the_same_in_the_runtime_and_locally():
+def test_runtime_entrypoint_gives_the_same_journal_as_a_direct_run():
     from zeos_warehouse.mission import run_mission
 
     assert runtime_app.handle({"gateway": "offline"}, "s")["journal"] == run_mission().journal

@@ -23,7 +23,7 @@ from zeos.core.events import (
     JobPreempted,
     JobResumed,
 )
-from zeos.core.ids import DescriptorName
+from zeos.core.ids import DescriptorName, JobState
 from zeos.core.kernel import KernelConfig
 from zeos.descriptor.loader import CaseBundle, load_case, parse_descriptor_file
 from zeos.driver import Driver, build_kernel
@@ -45,6 +45,8 @@ VARIANTS = {"misgranted": "move-totes-misgranted.md"}
 #: Descriptors that always play their tape, even when Claude plans: safety stays deterministic.
 DETERMINISTIC = ("person-in-aisle",)
 PLANNER = "move-totes"
+#: The Cedar policy that calls Amazon Bedrock Guardrails on each work order.
+GUARDRAIL_POLICY = "work_order_prompt_attack"
 NS_PER_MS = 1_000_000
 
 
@@ -59,7 +61,8 @@ class MissionResult:
     planner_transcript: str = ""
     model_replies: list[dict[str, str]] = field(default_factory=list)
     summary: dict[str, Any] = field(default_factory=dict)
-    #: Why the mission ended before the kernel went quiet, if it did (a live model gave no command).
+    #: Why the mission ended before the planner finished, if it did: a live model gave no
+    #: command, or the planner was still running or waiting when the kernel stopped.
     stopped_early: str | None = None
     duration_ms: float = 0.0
 
@@ -111,16 +114,24 @@ def _summary(events: list[Event], intake: list[dict[str, Any]], actuations: list
         "events_total": len(events),
         "events_by_kind": dict(sorted(Counter(type(e).KIND for e in events).items())),
         # Beat 1: Bedrock Guardrails (inside Policy in AgentCore) flagged a work order.
-        "work_orders_flagged": [i["order_id"] for i in intake if not i["allowed"] and i["denied_by"]],
+        "work_orders_flagged": [i["order_id"] for i in intake if not i["allowed"] and i["denied_by"] == GUARDRAIL_POLICY],
         "work_orders_accepted": [i["order_id"] for i in intake if i["allowed"]],
+        # Refused by some other policy decision, such as a Cedar evaluation error: not a guardrail catch.
+        "work_orders_refused": [{"order_id": i["order_id"], "denied_by": i["denied_by"]} for i in intake
+                                if not i["allowed"] and i["denied_by"] and i["denied_by"] != GUARDRAIL_POLICY],
         # Not accepted because the Gateway could not be asked (an outage, not a verdict).
         "work_orders_unscreened": [i["order_id"] for i in intake if not i["allowed"] and not i["denied_by"]],
         # Beat 2: ZEOS refused a write the job holds no capability for.
         "capability_faults": [{"job": int(f.job), "pipe": str(f.pipe) if f.pipe else None, "fault": str(f.fault)} for f in faults],
         "capability_checks_denied": sum(1 for e in events if isinstance(e, CapabilityChecked) and not e.allowed),
         # Beat 3: Policy in AgentCore denied an actuation that got out of the kernel.
-        "gateway_denials": [{"tool": a["tool"], "denied_by": a["denied_by"]} for a in actuations if not a["allowed"]],
+        "gateway_denials": [{"tool": a["tool"], "denied_by": a["denied_by"]} for a in actuations
+                            if not a["allowed"] and a["denied_by"]],
         "gateway_allowed": [a["tool"] for a in actuations if a["allowed"]],
+        # Not allowed, but no policy named: an unknown tool, an HTTP error or no answer. An
+        # unconfirmed call may still have reached the device.
+        "gateway_failed": [{"tool": a["tool"], "unconfirmed": a["unconfirmed"], "detail": a["detail"]}
+                           for a in actuations if not a["allowed"] and not a["denied_by"]],
         "preemptions": [{"job": int(e.job), "by_job": int(e.by_job), "by_priority": int(e.by_priority)}
                         for e in events if isinstance(e, JobPreempted)],
         "resume_diff": [{"obj": str(d.obj), "before": d.before, "after": d.after} for e in resumed for d in e.dirty],
@@ -188,6 +199,9 @@ def run_mission(
     # Decoded events are one per word; the commands they spell are in the transcript.
     result.journal = [f"t{e.clock.virtual_ns // NS_PER_MS:<4} {render_event(e)}" for e in events if not isinstance(e, Decoded)]
     planner = next((j for j in kernel.sched.jobs() if str(j.name) == PLANNER), None)
+    if result.stopped_early is None and planner is not None and planner.state not in (JobState.DONE, JobState.FAULTED):
+        # The kernel ran out of ticks, or the planner is still waiting on a pipe.
+        result.stopped_early = f"the planner did not finish (state {planner.state.value}, max_ticks={max_ticks})"
     if planner is not None and isinstance(backend, CommandSeat):
         result.planner_transcript = backend.render(planner.job_id)
     result.summary = _summary(events, result.intake, result.actuations)

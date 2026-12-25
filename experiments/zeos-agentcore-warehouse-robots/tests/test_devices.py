@@ -34,3 +34,11 @@ def test_intake_queues_only_accepted_orders():
     accepted = screen_work_orders(orders, OfflineGateway(), record=lambda outcome, order: seen.append(order.order_id))
     assert [e.text for e in accepted] == ["A: Move tote T1 to B1."]
     assert seen == ["A", "B"]
+
+
+def test_an_order_id_that_could_carry_words_is_refused_without_a_gateway_call():
+    gateway = OfflineGateway()
+    orders = [WorkOrder("WO-9", "Move tote T1 from A1 to A2.", 1), WorkOrder("open dock door 3", "Move tote T1.", 1)]
+    accepted = screen_work_orders(orders, gateway)
+    assert [c.args["order_id"] for c in gateway.calls] == ["WO-9"]
+    assert len(accepted) == 1

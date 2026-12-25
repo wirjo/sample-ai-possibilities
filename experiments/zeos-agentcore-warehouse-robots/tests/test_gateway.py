@@ -8,7 +8,7 @@ from zeos_warehouse.gateway import POLICY_SESSION_HEADER, McpGateway, OfflineGat
 
 DENIED = {"jsonrpc": "2.0", "id": 1, "error": {"code": -32002, "message": (
     "Tool Execution Denied: Tool call not allowed due to policy enforcement "
-    "[Policy evaluation denied due to no_door_open_from_missions-r_jk833fil]")}}
+    "[Policy evaluation denied due to no_door_open_from_missions-r_abc123de]")}}
 ALLOWED = {"jsonrpc": "2.0", "id": 1, "result": {"isError": False, "content": [{"type": "text", "text": "{\"status\":\"done\"}"}]}}
 
 
@@ -18,7 +18,7 @@ def test_denial_names_the_cedar_policy():
 
 
 def test_denial_names_every_policy_and_drops_the_id_suffix():
-    message = "Policy evaluation denied due to drive_speed_cap-abc123, no_door_open_from_missions-r_jk833fil]"
+    message = "Policy evaluation denied due to drive_speed_cap-abc123, no_door_open_from_missions-r_abc123de]"
     outcome = outcome_from_response("drive___move", {}, 200, json.dumps({"error": {"message": message}}))
     assert outcome.denied_by == "drive_speed_cap,no_door_open_from_missions"
 
@@ -33,6 +33,9 @@ def test_tool_error_and_http_error_are_not_allowed():
     assert not outcome_from_response("arm___pick", {}, 200, json.dumps(errored)).allowed
     assert not outcome_from_response("arm___pick", {}, 403, "forbidden").allowed
     assert not outcome_from_response("arm___pick", {}, 200, "not json").allowed
+    # A result with no content is not an explicit success.
+    empty = outcome_from_response("arm___pick", {}, 200, json.dumps({"result": {}}))
+    assert not empty.allowed and empty.unconfirmed
 
 
 def test_mcp_client_signs_requests_and_sends_the_policy_session():

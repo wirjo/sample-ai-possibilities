@@ -72,6 +72,10 @@ def parse_actuation(pipe: str, tokens: Sequence[Token]) -> tuple[str, dict[str, 
     return verb, args
 
 
+#: A work-order id: a short code, never free text.
+ORDER_ID = re.compile(r"[A-Za-z0-9][A-Za-z0-9_-]{0,31}")
+
+
 def screen_work_orders(
     orders: Iterable[WorkOrder], gateway: Gateway, *, record: Callable[[ToolOutcome, WorkOrder], None] | None = None
 ) -> tuple[ScheduledEvent, ...]:
@@ -80,6 +84,13 @@ def screen_work_orders(
     text. Only accepted orders are queued for the robot, on the ring-3 ``work-orders`` pipe."""
     accepted: list[ScheduledEvent] = []
     for order in orders:
+        if not ORDER_ID.fullmatch(order.order_id):
+            # The planner sees the id as well as the text, but only the text is scored by
+            # the guardrail, so an id that could carry words is refused without asking.
+            if record is not None:
+                record(ToolOutcome(tool_name("wms", "accept_work_order"), {"order_id": order.order_id},
+                                   allowed=False, detail="malformed order id"), order)
+            continue
         outcome = gateway.call_tool(tool_name("wms", "accept_work_order"), {"order_id": order.order_id, "text": order.text})
         if record is not None:
             record(outcome, order)

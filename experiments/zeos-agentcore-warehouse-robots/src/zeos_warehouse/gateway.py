@@ -65,7 +65,7 @@ def denied_by(message: str) -> str | None:
     if match is None:
         return None
     # A policy id is "<policy name>-<generated suffix>"; the suffix can hold underscores
-    # ("no_door_open_from_missions-r_jk833fil") but never a hyphen.
+    # ("no_door_open_from_missions-r_abc123de") but never a hyphen.
     ids = (part.strip() for part in match.group(1).split(","))
     names = dict.fromkeys(policy_id.rpartition("-")[0] or policy_id for policy_id in ids if policy_id)
     return ",".join(names) or None
@@ -90,7 +90,9 @@ def outcome_from_response(name: str, args: dict[str, Any], status: int, body: st
     if not isinstance(result, dict):
         return ToolOutcome(name, args, allowed=False, unconfirmed=True, detail=f"no result in response: {body[:200]}")
     content = result.get("content")
-    text = " ".join(str(c.get("text", "")) for c in content if isinstance(c, dict)) if isinstance(content, list) else ""
+    if not isinstance(content, list):
+        return ToolOutcome(name, args, allowed=False, unconfirmed=True, detail=f"no content in result: {body[:200]}")
+    text = " ".join(str(c.get("text", "")) for c in content if isinstance(c, dict))
     return ToolOutcome(name, args, allowed=result.get("isError") is not True, detail=text[:300])
 
 
