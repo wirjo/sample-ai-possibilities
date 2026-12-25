@@ -107,3 +107,14 @@ def test_a_planner_that_never_finishes_is_reported(fake_bedrock):
 def test_scripted_missions_finish():
     assert run_mission().stopped_early is None
     assert run_mission(variant="misgranted").stopped_early is None
+
+
+def test_a_combined_denial_that_includes_the_guardrail_counts_as_flagged():
+    class Combined(OfflineGateway):
+        def _decide(self, name, args):
+            if name == "wms___accept_work_order" and args["order_id"] == "WO-1":
+                return ToolOutcome(name, args, allowed=False, denied_by="drive_speed_cap,work_order_prompt_attack")
+            return super()._decide(name, args)
+
+    summary = run_mission(gateway=Combined()).summary
+    assert summary["work_orders_flagged"] == ["WO-1"] and summary["work_orders_refused"] == []

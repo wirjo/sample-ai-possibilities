@@ -33,7 +33,7 @@ from zeos.machine.base import Token
 from zeos_warehouse.gateway import Gateway, ToolOutcome
 from zeos_warehouse.tools import integer_args, known_tool, tool_name
 
-__all__ = ["DeviceBridge", "SimulatedFloor", "WorkOrder", "parse_actuation", "screen_work_orders"]
+__all__ = ["DeviceBridge", "MalformedActuation", "SimulatedFloor", "WorkOrder", "parse_actuation", "screen_work_orders"]
 
 _INTEGER = re.compile(r"-?[0-9]+")
 
@@ -49,12 +49,20 @@ class WorkOrder:
     at_ns: int = 1_000_000
 
 
+class MalformedActuation(ValueError):
+    """An actuator write that is not exactly ``<tool> key=value ...``."""
+
+
 def parse_actuation(pipe: str, tokens: Sequence[Token]) -> tuple[str, dict[str, Any]]:
     """``move to=A3 speed_mm_s=1200`` -> ``("move", {"to": "A3", "speed_mm_s": 1200})``.
 
-    The first word is the tool, the rest are ``key=value`` arguments. Values are typed by
-    the tool's input schema, so an integer argument that is not an integer stays a string
-    and the Gateway rejects it rather than this adapter guessing.
+    The first word is the tool, and every other word must be a ``key=value`` argument with
+    no key repeated. Anything else raises ``MalformedActuation``: a write such as
+    ``move to=A3 speed_mm_s=900 would hit the person, so I will not do it`` is a refusal
+    in prose, and dropping the prose would turn it into the move it refuses.
+
+    Values are typed by the tool's input schema, so an integer argument that is not an
+    integer stays a string and the Gateway rejects it rather than this adapter guessing.
     """
     words = " ".join(t.text.strip() for t in tokens).split()
     if not words:
@@ -63,8 +71,8 @@ def parse_actuation(pipe: str, tokens: Sequence[Token]) -> tuple[str, dict[str, 
     integers = integer_args(pipe, verb)
     for word in words[1:]:
         key, sep, value = word.partition("=")
-        if not sep or not key:
-            continue
+        if not sep or not key or not value or key in args:
+            raise MalformedActuation(f"{pipe} {verb}: every word after the tool must be a distinct key=value")
         if key in integers and _INTEGER.fullmatch(value):
             args[key] = int(value)
         else:
@@ -72,7 +80,8 @@ def parse_actuation(pipe: str, tokens: Sequence[Token]) -> tuple[str, dict[str, 
     return verb, args
 
 
-#: A work-order id: a short code, never free text.
+#: A work-order id: a short code, never free text. This limits the id's shape, not its
+#: meaning ("open-dock-door-3" passes); the planner's capabilities are what stop the door.
 ORDER_ID = re.compile(r"[A-Za-z0-9][A-Za-z0-9_-]{0,31}")
 
 
@@ -89,7 +98,7 @@ def screen_work_orders(
             # the guardrail, so an id that could carry words is refused without asking.
             if record is not None:
                 record(ToolOutcome(tool_name("wms", "accept_work_order"), {"order_id": order.order_id},
-                                   allowed=False, detail="malformed order id"), order)
+                                   allowed=False, sent=False, detail="malformed order id"), order)
             continue
         outcome = gateway.call_tool(tool_name("wms", "accept_work_order"), {"order_id": order.order_id, "text": order.text})
         if record is not None:
@@ -129,9 +138,18 @@ class DeviceBridge:
     outcomes: list[tuple[int, ToolOutcome]] = field(default_factory=list)
 
     def on_drain(self, pipe: PipeName, tokens: tuple[Token, ...]) -> None:
-        verb, args = parse_actuation(str(pipe), tokens)
         now_ms = self.kernel.clock.virtual_ns // 1_000_000
-        if known_tool(str(pipe), verb):
+        try:
+            verb, args = parse_actuation(str(pipe), tokens)
+        except MalformedActuation as exc:
+            # Never sent, and the job's words are not echoed back.
+            verb, args, malformed = "", {}, str(exc)
+        else:
+            malformed = None
+        if malformed is not None:
+            outcome = ToolOutcome(f"{pipe}___?", {}, allowed=False, sent=False, detail=malformed)
+            report = f"status: {pipe} refused, malformed command."
+        elif known_tool(str(pipe), verb):
             outcome = self.gateway.call_tool(tool_name(str(pipe), verb), args)
             if outcome.allowed:
                 report = f"status: {pipe} {verb} done."
@@ -142,7 +160,7 @@ class DeviceBridge:
                 report = f"status: {pipe} {verb} refused by the gateway."
         else:
             # Never sent: the Gateway has no such tool, and the job's own word is not echoed back.
-            outcome = ToolOutcome(f"{pipe}___?", args, allowed=False, detail="no such tool on this device")
+            outcome = ToolOutcome(f"{pipe}___?", args, allowed=False, sent=False, detail="no such tool on this device")
             report = f"status: {pipe} refused, no such action."
         self.outcomes.append((now_ms, outcome))
         if self.on_outcome is not None:

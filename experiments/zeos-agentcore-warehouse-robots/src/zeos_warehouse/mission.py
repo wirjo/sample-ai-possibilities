@@ -107,6 +107,11 @@ def _machine(name: str, bundle: CaseBundle, replies: list[dict[str, str]], **bed
     raise ValueError(f"unknown machine {name!r}; expected one of {MACHINES}")
 
 
+def _flagged(denied_by: str | None) -> bool:
+    """True when the guardrail policy is among the policies that denied an order."""
+    return GUARDRAIL_POLICY in (denied_by or "").split(",")
+
+
 def _summary(events: list[Event], intake: list[dict[str, Any]], actuations: list[dict[str, Any]]) -> dict[str, Any]:
     faults = [e for e in events if isinstance(e, FaultRaised)]
     resumed = [e for e in events if isinstance(e, JobResumed) and e.dirty]
@@ -114,13 +119,16 @@ def _summary(events: list[Event], intake: list[dict[str, Any]], actuations: list
         "events_total": len(events),
         "events_by_kind": dict(sorted(Counter(type(e).KIND for e in events).items())),
         # Beat 1: Bedrock Guardrails (inside Policy in AgentCore) flagged a work order.
-        "work_orders_flagged": [i["order_id"] for i in intake if not i["allowed"] and i["denied_by"] == GUARDRAIL_POLICY],
+        "work_orders_flagged": [i["order_id"] for i in intake if not i["allowed"] and _flagged(i["denied_by"])],
         "work_orders_accepted": [i["order_id"] for i in intake if i["allowed"]],
         # Refused by some other policy decision, such as a Cedar evaluation error: not a guardrail catch.
         "work_orders_refused": [{"order_id": i["order_id"], "denied_by": i["denied_by"]} for i in intake
-                                if not i["allowed"] and i["denied_by"] and i["denied_by"] != GUARDRAIL_POLICY],
+                                if not i["allowed"] and i["denied_by"] and not _flagged(i["denied_by"])],
         # Not accepted because the Gateway could not be asked (an outage, not a verdict).
-        "work_orders_unscreened": [i["order_id"] for i in intake if not i["allowed"] and not i["denied_by"]],
+        "work_orders_unscreened": [i["order_id"] for i in intake
+                                   if not i["allowed"] and not i["denied_by"] and i.get("sent", True)],
+        # Rejected before the Gateway, for example an id that is not a short code.
+        "work_orders_rejected": [{"order_id": i["order_id"], "detail": i["detail"]} for i in intake if not i.get("sent", True)],
         # Beat 2: ZEOS refused a write the job holds no capability for.
         "capability_faults": [{"job": int(f.job), "pipe": str(f.pipe) if f.pipe else None, "fault": str(f.fault)} for f in faults],
         "capability_checks_denied": sum(1 for e in events if isinstance(e, CapabilityChecked) and not e.allowed),
@@ -131,7 +139,9 @@ def _summary(events: list[Event], intake: list[dict[str, Any]], actuations: list
         # Not allowed, but no policy named: an unknown tool, an HTTP error or no answer. An
         # unconfirmed call may still have reached the device.
         "gateway_failed": [{"tool": a["tool"], "unconfirmed": a["unconfirmed"], "detail": a["detail"]}
-                           for a in actuations if not a["allowed"] and not a["denied_by"]],
+                           for a in actuations if not a["allowed"] and not a["denied_by"] and a.get("sent", True)],
+        # Refused by the device bridge and never sent: no such tool, or not "<tool> key=value ...".
+        "actuations_not_sent": [{"tool": a["tool"], "detail": a["detail"]} for a in actuations if not a.get("sent", True)],
         "preemptions": [{"job": int(e.job), "by_job": int(e.by_job), "by_priority": int(e.by_priority)}
                         for e in events if isinstance(e, JobPreempted)],
         "resume_diff": [{"obj": str(d.obj), "before": d.before, "after": d.after} for e in resumed for d in e.dirty],
@@ -180,7 +190,7 @@ def run_mission(
             result.actuations.append({"t_ms": now_ms, **outcome.as_dict()})
 
         def record_intake(outcome: ToolOutcome, order: WorkOrder) -> None:
-            result.intake.append({"order_id": order.order_id, "allowed": outcome.allowed,
+            result.intake.append({"order_id": order.order_id, "allowed": outcome.allowed, "sent": outcome.sent,
                                   "denied_by": outcome.denied_by, "detail": outcome.detail})
 
         bridge = DeviceBridge(kernel=kernel, gateway=traced, on_outcome=record_actuation)

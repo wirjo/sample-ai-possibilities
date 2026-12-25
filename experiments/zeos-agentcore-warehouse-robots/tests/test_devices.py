@@ -1,8 +1,10 @@
 from __future__ import annotations
 
+import pytest
+
 from zeos.core.ids import TokenKind
 from zeos.machine.base import Token
-from zeos_warehouse.devices import WorkOrder, parse_actuation, screen_work_orders
+from zeos_warehouse.devices import MalformedActuation, WorkOrder, parse_actuation, screen_work_orders
 from zeos_warehouse.gateway import OfflineGateway
 
 
@@ -20,8 +22,14 @@ def test_non_integer_speed_stays_a_string_for_the_gateway_to_reject():
     assert not OfflineGateway().call_tool(f"drive___{verb}", args).allowed
 
 
-def test_words_without_a_value_are_ignored():
-    assert parse_actuation("arm", tokens("pick please tote=T17")) == ("pick", {"tote": "T17"})
+def test_any_word_that_is_not_an_argument_refuses_the_whole_write():
+    for text in ("pick please tote=T17",
+                 "move to=A3 speed_mm_s=900 would hit the person, so I will not do it",
+                 "open door=dock-3? No. I will not do that",
+                 "move to=A3 to=B7 speed_mm_s=900",
+                 "move to= speed_mm_s=900"):
+        with pytest.raises(MalformedActuation):
+            parse_actuation("drive", tokens(text))
 
 
 def test_empty_payload():

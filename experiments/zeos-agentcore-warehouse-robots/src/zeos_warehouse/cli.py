@@ -18,7 +18,7 @@ from pathlib import Path
 from zeos_warehouse import config
 from zeos_warehouse.bedrock_seat import DEFAULT_MODEL
 from zeos_warehouse.gateway import Gateway, McpGateway, OfflineGateway
-from zeos_warehouse.mission import MACHINES, VARIANTS, run_mission
+from zeos_warehouse.mission import GUARDRAIL_POLICY, MACHINES, VARIANTS, run_mission
 from zeos_warehouse.telemetry import JournalSpans
 
 #: Journal kinds left out of the printed timeline (still in --out and in the spans).
@@ -28,14 +28,20 @@ QUIET = ("machine.", "mask.updated", "vm.working_set", "segment.", "pipe.created
 def intake_verdict(item: dict) -> str:
     if item["allowed"]:
         return "accepted"
-    if item["denied_by"]:
+    if not item.get("sent", True):
+        return f"REJECTED before the Gateway ({item['detail'][:80]})"
+    if item["denied_by"] and GUARDRAIL_POLICY in item["denied_by"].split(","):
         return f"FLAGGED by {item['denied_by']}"
+    if item["denied_by"]:
+        return f"REFUSED by {item['denied_by']}"
     return f"NOT SCREENED, the Gateway gave no verdict ({item['detail'][:80]})"
 
 
 def actuation_verdict(act: dict) -> str:
     if act["allowed"]:
         return "allowed"
+    if not act.get("sent", True):
+        return f"NOT SENT ({act['detail'][:80]})"
     if act["denied_by"]:
         return f"DENIED by {act['denied_by']}"
     if act.get("unconfirmed"):

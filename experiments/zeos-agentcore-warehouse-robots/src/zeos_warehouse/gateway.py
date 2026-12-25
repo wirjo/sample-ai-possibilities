@@ -48,6 +48,8 @@ class ToolOutcome:
     #: True when the Gateway's answer is unknown (a timeout, or a response with no result):
     #: the call was not confirmed, but it may have reached the device.
     unconfirmed: bool = False
+    #: False when the call was refused locally and never reached the Gateway.
+    sent: bool = True
 
     def as_dict(self) -> dict[str, Any]:
         return asdict(self)
