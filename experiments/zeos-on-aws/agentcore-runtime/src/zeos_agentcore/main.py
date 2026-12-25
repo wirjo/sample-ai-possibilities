@@ -130,6 +130,10 @@ def _stream_response(case: str, machine: str, max_ticks: int, deliveries: list[D
         yield "data: " + json.dumps(
             {"ok": False, "seam_status": "pending", "error": str(exc)}
         ) + "\n\n"
+    except ValueError as exc:
+        # e.g. an unknown machine or a delivery to an undeclared pipe -- the same
+        # clean client error the non-streaming path returns.
+        yield "data: " + json.dumps({"ok": False, "error": str(exc)}) + "\n\n"
 
 
 if __name__ == "__main__":

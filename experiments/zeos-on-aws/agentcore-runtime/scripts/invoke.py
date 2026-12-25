@@ -115,6 +115,13 @@ def main() -> int:
             lines = trimmed["journal"]
             if len(lines) > 20:
                 trimmed["journal"] = lines[:20] + [f"... ({len(lines) - 20} more lines, trimmed for evidence)"]
+            # The per-call prompts and full-fidelity records are what --full is for.
+            trimmed.pop("system_prompt", None)
+            trimmed.pop("key_events", None)
+            if isinstance(trimmed.get("model_replies"), list):
+                trimmed["model_replies"] = [
+                    {k: v for k, v in r.items() if k != "prompt"} for r in trimmed["model_replies"]
+                ]
             out_path.write_text(json.dumps(trimmed, indent=2))
         else:
             out_path.write_text(json.dumps(result, indent=2)[:8000])

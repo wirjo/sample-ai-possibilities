@@ -138,10 +138,23 @@ def test_invoke_accepts_deliveries_and_returns_the_gate_evidence():
     assert response["sinks"]
 
 
-def test_invoke_rejects_a_malformed_delivery():
-    response = invoke({"case": "front_door", "deliveries": [{"text": "no pipe"}]})
+@pytest.mark.parametrize(
+    "delivery",
+    [{"text": "no pipe"}, {"pipe": "frontdoor.mic", "text": None}, "bring me the cup"],
+    ids=["no-pipe", "null-text", "not-a-mapping"],
+)
+def test_invoke_rejects_a_malformed_delivery(delivery):
+    response = invoke({"case": "front_door", "deliveries": [delivery]})
     assert response["ok"] is False
-    assert "pipe" in response["error"]
+    assert "delivery needs" in response["error"]
+
+
+def test_streaming_a_delivery_to_an_undeclared_pipe_is_a_clean_error_frame():
+    frames = list(
+        invoke({"case": "front_door", "stream": True, "deliveries": [{"pipe": "nowhere", "text": "hi"}]})
+    )
+    assert len(frames) == 1
+    assert '"ok": false' in frames[0] and "declares no pipe" in frames[0]
 
 
 # -- the write/read seat ABI --------------------------------------------------
@@ -267,3 +280,26 @@ def test_a_refusal_mid_run_keeps_the_journal_and_reports_the_error():
         }
     ]
     assert _kinds(result, "job.spawned")  # the journal up to the refusal survives
+
+
+def test_a_streamed_run_that_stops_early_says_so_in_its_final_frame(monkeypatch):
+    import json
+
+    from zeos_agentcore import runner
+
+    class Refusing(_FakeMessages):
+        def create(self, **kwargs):
+            return SimpleNamespace(stop_reason="refusal", content=[], usage=None)
+
+    client = SimpleNamespace(beta=SimpleNamespace(messages=Refusing([])))
+    monkeypatch.setattr(
+        runner,
+        "resolve_machine",
+        lambda name, *, block_size, case=None: load_bedrock_machine(case=case, client=client),
+    )
+    frames = list(
+        runner.stream_case("front_door", machine="bedrock", max_ticks=200, deliveries=[VISITOR])
+    )
+    final = json.loads(frames[-1].removeprefix("data: "))
+    assert final["ok"] is False
+    assert "refused" in final["error"]

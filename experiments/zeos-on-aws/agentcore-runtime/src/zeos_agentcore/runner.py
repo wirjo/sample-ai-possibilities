@@ -11,6 +11,7 @@ result over HTTP.
 from __future__ import annotations
 
 import json
+import logging
 import time
 from collections import Counter
 from collections.abc import Iterator
@@ -45,6 +46,8 @@ __all__ = [
 CASES_ROOT = Path(__file__).resolve().parent.parent.parent / "cases"
 
 NS_PER_TICK = Driver.DEFAULT_NS_PER_TICK
+
+logger = logging.getLogger("zeos_agentcore")
 
 #: The journal events that answer "who spoke, what compiled, and which gate
 #: answered" -- kept in full (not the ticker's 60-character render) in
@@ -118,8 +121,12 @@ class Delivery:
 
     @staticmethod
     def from_payload(raw: Any) -> Delivery:
-        if not isinstance(raw, dict) or "pipe" not in raw or "text" not in raw:
-            raise ValueError(f"a delivery needs 'pipe' and 'text', got {raw!r}")
+        if (
+            not isinstance(raw, dict)
+            or not isinstance(raw.get("pipe"), str)
+            or not isinstance(raw.get("text"), str)
+        ):
+            raise ValueError(f"a delivery needs a string 'pipe' and 'text', got {raw!r}")
         return Delivery(pipe=str(raw["pipe"]), text=str(raw["text"]), at_tick=int(raw.get("at_tick", 0)))
 
     def scheduled(self) -> ScheduledEvent:
@@ -232,11 +239,13 @@ def run_case(
         driver.boot(bundle.boot)
         ticks = driver.run(tuple(d.scheduled() for d in deliveries))
     except Exception as exc:
-        # Only a live seat raises mid-run (a refusal, an exhausted retry); keep
-        # the journal it got to, and say why it stopped. A scripted run that
+        # A live seat can raise mid-run (a refusal, an exhausted retry, denied
+        # credentials); keep the journal it got to, say why it stopped, and log
+        # the traceback so CloudWatch has it too. A run with no live seat that
         # raises is a bug, and surfaces as one.
         if not getattr(backend, "replies", None):
             raise
+        logger.exception("run of case %s stopped early", case)
         error = f"{type(exc).__name__}: {exc}"
         ticks = kernel.clock.virtual_ns // NS_PER_TICK
     finally:
@@ -325,4 +334,7 @@ def stream_case(
     )
     for line in result.lines:
         yield "data: " + json.dumps({"line": line}) + "\n\n"
-    yield "data: " + json.dumps({"summary": result.summary, "ticks": result.ticks}) + "\n\n"
+    final: dict[str, Any] = {"summary": result.summary, "ticks": result.ticks, "ok": result.error is None}
+    if result.error is not None:
+        final["error"] = result.error
+    yield "data: " + json.dumps(final) + "\n\n"
