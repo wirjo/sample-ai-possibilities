@@ -5,6 +5,9 @@ Usage:
     python3 scripts/invoke.py
     python3 scripts/invoke.py --machine bedrock --stream
     python3 scripts/invoke.py --arn arn:aws:bedrock-agentcore:... --save evidence/invoke_out.json
+    python3 scripts/invoke.py --case front_door --machine bedrock --max-ticks 200 \
+        --deliver frontdoor.mic "bring me the window glass" --full \
+        --save evidence/front_door_visitor_remote.json
 """
 
 from __future__ import annotations
@@ -14,6 +17,7 @@ import json
 import os
 import secrets
 import sys
+import time
 from pathlib import Path
 
 import boto3
@@ -37,7 +41,21 @@ def main() -> int:
     parser.add_argument("--machine", default="scripted", choices=("scripted", "bedrock"))
     parser.add_argument("--max-ticks", type=int, default=64)
     parser.add_argument("--stream", action="store_true")
+    parser.add_argument(
+        "--deliver",
+        nargs=2,
+        action="append",
+        metavar=("PIPE", "TEXT"),
+        default=[],
+        help="put TEXT on PIPE at tick 0 (repeatable); e.g. an utterance on a front door",
+    )
     parser.add_argument("--save", default=None, help="write the (trimmed) response here as JSON")
+    parser.add_argument(
+        "--full",
+        action="store_true",
+        help="save the whole response, untrimmed, wrapped with the payload, session id and "
+        "client-side wall-clock time (the front_door evidence format)",
+    )
     args = parser.parse_args()
 
     if not args.arn:
@@ -47,12 +65,14 @@ def main() -> int:
     sess = boto3.Session(profile_name=PROFILE, region_name=REGION)
     client = sess.client("bedrock-agentcore")
 
-    payload = json.dumps(
-        {"case": args.case, "machine": args.machine, "max_ticks": args.max_ticks, "stream": args.stream}
-    )
+    request = {"case": args.case, "machine": args.machine, "max_ticks": args.max_ticks, "stream": args.stream}
+    if args.deliver:
+        request["deliveries"] = [{"pipe": pipe, "text": text} for pipe, text in args.deliver]
+    payload = json.dumps(request)
     # InvokeAgentRuntime requires a session id of at least 33 characters.
     session_id = f"zeos-agentcore-demo-{secrets.token_hex(16)}"
 
+    start = time.perf_counter()
     response = client.invoke_agent_runtime(
         agentRuntimeArn=args.arn,
         runtimeSessionId=session_id,
@@ -62,6 +82,8 @@ def main() -> int:
 
     content_type = response.get("contentType", "")
     body = response["response"].read()
+    wall_clock_ms = (time.perf_counter() - start) * 1000.0
+    print(f"[invoke] wall_clock_ms={wall_clock_ms:.1f} session={session_id}", file=sys.stderr)
 
     if "text/event-stream" in content_type:
         text = body.decode("utf-8")
@@ -71,7 +93,21 @@ def main() -> int:
         result = json.loads(body)
         print(json.dumps(result, indent=2)[:4000])
 
-    if args.save:
+    if args.save and args.full:
+        out_path = Path(args.save)
+        out_path.parent.mkdir(parents=True, exist_ok=True)
+        evidence = {
+            "where": "agentcore-runtime",
+            "aws_region": REGION,
+            "agent_runtime_arn": args.arn,
+            "runtime_session_id": session_id,
+            "payload": request,
+            "wall_clock_ms": round(wall_clock_ms, 1),
+            "response": result,
+        }
+        out_path.write_text(json.dumps(evidence, indent=2, ensure_ascii=False) + "\n")
+        print(f"\n[saved] {out_path}")
+    elif args.save:
         out_path = Path(args.save)
         out_path.parent.mkdir(parents=True, exist_ok=True)
         if isinstance(result, dict) and "journal" in result and isinstance(result["journal"], list):
