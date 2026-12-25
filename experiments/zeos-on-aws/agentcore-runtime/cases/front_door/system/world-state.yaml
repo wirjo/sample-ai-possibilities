@@ -1,0 +1,4 @@
+initial:
+  house.rooms: kitchen:untidy, lounge:tidy
+  robot.position: dock
+  robot.arm: idle

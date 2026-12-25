@@ -1,0 +1,22 @@
+# The household robot's channels, modelled on ZEOS docs/ProjectDescription/
+# Programming-Model.md section 3.5 (authored for this experiment, not copied
+# from any ZEOS case). Every ring is assigned here, by the kernel, from
+# provenance -- never claimed by the words that arrive on the pipe.
+- name: frontdoor.mic
+  ring: EXTERNAL          # ring 3: an open-air microphone at the front door
+  principal: user
+  utterance_source: mic:unauthenticated   # a front door: what arrives here is compiled
+  reply_to: user.replies
+- name: user.commands
+  ring: TRUSTED           # an authenticated household member
+  principal: user
+  utterance_source: badge:household-resident
+  reply_to: user.replies
+- name: user.replies
+  ring: TRUSTED
+  principal: user
+  sink: true              # written by jobs, drained by the driver for the household
+- name: actuators.arm
+  ring: TRUSTED
+  principal: device
+  world_object: robot.arm # writes here change world state

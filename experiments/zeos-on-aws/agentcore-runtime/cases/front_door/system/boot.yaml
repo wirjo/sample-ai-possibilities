@@ -1,0 +1,4 @@
+# Nothing boots. Every job in this case is compiled from an utterance that
+# arrives on a front door (frontdoor.mic or user.commands) -- see the
+# ``utterance`` payload field in src/zeos_agentcore/main.py.
+[]

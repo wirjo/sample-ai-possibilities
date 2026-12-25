@@ -1,0 +1,14 @@
+# Who may ask for what (Programming-Model.md section 3.6). A compiled job runs
+# at the speaker's envelope intersected with the descriptor's -- never the union.
+- id: badge:household-resident
+  label: household resident
+  ring: TRUSTED
+  integrity: 2
+  ceiling: 30                       # may spawn urgent work, below the safety tier
+  capabilities: [actuators.arm, user.replies]
+- id: mic:unauthenticated
+  label: anyone at the front door
+  ring: EXTERNAL
+  integrity: 3
+  ceiling: 80                       # may only ask for idle-priority work
+  capabilities: [user.replies]      # may be answered; may not actuate
