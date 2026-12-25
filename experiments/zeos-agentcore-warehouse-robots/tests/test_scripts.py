@@ -147,3 +147,61 @@ def test_deploy_fails_when_a_policy_does_not_become_active():
     with pytest.raises(RuntimeError, match="CREATE_FAILED"):
         deploy.deploy_policies(ctl, "pe-1", ARN)
     assert ("create", "permit_robot_tools") not in ctl.calls
+
+
+def test_a_failing_forbid_on_redeploy_removes_the_permit():
+    statements = deploy.policy_statements(ARN)
+    active = {"status": "ACTIVE", "enforcementMode": "ACTIVE"}
+    ctl = PolicyControl({
+        "p-permit": {"name": "permit_robot_tools", "definition": {"policy": {"statement": statements["permit_robot_tools"]}}, **active},
+        "p-door": {"name": "no_door_open_from_missions", "definition": {"policy": {"statement": "old"}}, **active},
+    })
+    real_update = ctl.update_policy
+
+    def update(**kwargs):
+        real_update(**kwargs)
+        ctl.policies[kwargs["policyId"]]["status"] = "UPDATE_FAILED"
+
+    ctl.update_policy = update
+    with pytest.raises(RuntimeError, match="UPDATE_FAILED"):
+        deploy.deploy_policies(ctl, "pe-1", ARN)
+    assert ("delete", "permit_robot_tools") in ctl.calls
+    assert not any(p["name"] == "permit_robot_tools" for p in ctl.policies.values())
+
+
+def test_an_update_is_in_force_only_once_its_statement_lands():
+    statements = deploy.policy_statements(ARN)
+    ctl = PolicyControl({"p-door": {"name": "no_door_open_from_missions", "status": "ACTIVE", "enforcementMode": "ACTIVE",
+                                    "definition": {"policy": {"statement": "old"}}}})
+    reads = {"n": 0}
+    real_get = ctl.get_policy
+
+    def update(**kwargs):
+        ctl.calls.append(("update", "no_door_open_from_missions"))
+        ctl.pending = kwargs["definition"]
+
+    def get(policyEngineId, policyId):
+        policy = real_get(policyEngineId, policyId)
+        if getattr(ctl, "pending", None) is not None and policyId == "p-door":
+            reads["n"] += 1
+            if reads["n"] == 3:  # the update lands on the third read after it was made
+                policy["definition"] = ctl.pending
+        return policy
+
+    ctl.update_policy, ctl.get_policy = update, get
+    with mock.patch.object(resources.time, "sleep"):
+        deploy.deploy_policies(ctl, "pe-1", ARN)
+    assert ctl.policies["p-door"]["definition"]["policy"]["statement"] == statements["no_door_open_from_missions"]
+    assert reads["n"] >= 3
+
+
+def test_a_removed_policy_is_deleted_only_after_the_others_are_in_force():
+    ctl = PolicyControl({"p-old": {"name": "old_forbid", "status": "ACTIVE", "enforcementMode": "ACTIVE",
+                                   "definition": {"policy": {"statement": "forbid (principal, action, resource);"}}}})
+    deploy.deploy_policies(ctl, "pe-1", ARN)
+    assert ctl.calls[-1] == ("delete", "old_forbid")
+
+
+def test_policy_effect_skips_comments_and_annotations():
+    assert deploy.policy_effect('// note\n@id("x")\nforbid (\n  principal,') == "forbid"
+    assert deploy.policy_order({"b": "permit (principal, action, resource);", "a": '@id("a")\nforbid (principal, action, resource);'}) == ["a", "b"]

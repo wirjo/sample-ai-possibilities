@@ -204,14 +204,18 @@ def policy_statements(gateway_arn: str) -> dict[str, str]:
     }
 
 
-def policy_order(statements: dict[str, str]) -> list[str]:
-    """Policy names with every ``forbid`` before any ``permit``, so the Gateway never has a
-    permit in force while a forbid it depends on is still being created (or failed)."""
-    def effect(statement: str) -> str:
-        code = (line for line in statement.splitlines() if line.strip() and not line.lstrip().startswith("//"))
-        return next(code, "").split("(")[0].strip()
+def policy_effect(statement: str) -> str:
+    """``permit`` or ``forbid``: the first word of the first line that is code, not a
+    comment or an ``@annotation``."""
+    code = (line.strip() for line in statement.splitlines())
+    first = next((line for line in code if line and not line.startswith(("//", "@"))), "")
+    return first.split("(")[0].strip()
 
-    return sorted(statements, key=lambda name: (effect(statements[name]) != "forbid", name))
+
+def policy_order(statements: dict[str, str]) -> list[str]:
+    """Policy names with every ``permit`` last, so a permit is only put in force once
+    every forbid it depends on is active."""
+    return sorted(statements, key=lambda name: (policy_effect(statements[name]) == "permit", name))
 
 
 def _statement(policy: dict) -> str | None:
@@ -219,45 +223,93 @@ def _statement(policy: dict) -> str | None:
     return (definition.get("policy") or definition.get("cedar") or {}).get("statement")
 
 
+SETTLING = ("CREATING", "UPDATING", "DELETING")
+
+
+def _settle(ctl, engine_id: str, policy_id: str) -> dict:
+    """Wait out a create, update or delete left running (for example by an interrupted deploy)."""
+    state: dict = {}
+
+    def settled() -> bool:
+        state.update(ctl.get_policy(policyEngineId=engine_id, policyId=policy_id))
+        return state.get("status") not in SETTLING
+
+    r.wait_for(settled, f"policy {policy_id} to settle", delay=2.0)
+    return state
+
+
+def _wait_in_force(ctl, engine_id: str, policy_id: str, name: str, statement: str) -> None:
+    """Wait until the policy is ACTIVE, enforced, and holds ``statement``. Checking the
+    statement matters after an update: until it lands, GetPolicy still shows the old,
+    ACTIVE version."""
+
+    def in_force() -> bool:
+        policy = ctl.get_policy(policyEngineId=engine_id, policyId=policy_id)
+        status = policy.get("status")
+        if status in ("CREATE_FAILED", "UPDATE_FAILED", "DELETE_FAILED"):
+            raise RuntimeError(f"policy {name} is {status}: {policy.get('statusReasons')}")
+        return status == "ACTIVE" and policy.get("enforcementMode") == "ACTIVE" and _statement(policy) == statement
+
+    r.wait_for(in_force, f"policy {name} to be in force", delay=2.0)
+
+
+def _delete_policy(ctl, engine_id: str, policy_id: str) -> None:
+    ctl.delete_policy(policyEngineId=engine_id, policyId=policy_id)
+    ctl.get_waiter("policy_deleted").wait(policyEngineId=engine_id, policyId=policy_id)
+
+
+def _put_policy(ctl, engine_id: str, name: str, statement: str, policy_id: str | None) -> str:
+    """Create or repair one policy and return its id once it is in force."""
+    definition = {"policy": {"statement": statement}}
+    if policy_id is not None:
+        current = _settle(ctl, engine_id, policy_id)
+        if current.get("status") in ("CREATE_FAILED", "DELETE_FAILED"):
+            # A policy that never became active cannot be updated into force: start again.
+            _delete_policy(ctl, engine_id, policy_id)
+            log("policy", f"{name}: deleted ({current.get('status')})")
+            policy_id = None
+        elif (current.get("status") == "ACTIVE" and current.get("enforcementMode") == "ACTIVE"
+              and _statement(current) == statement):
+            log("policy", f"{name}: unchanged")
+            return policy_id
+        else:
+            # A changed statement, a failed update, or enforcement left in log-only mode.
+            ctl.update_policy(policyEngineId=engine_id, policyId=policy_id, definition=definition,
+                              validationMode="IGNORE_ALL_FINDINGS", enforcementMode="ACTIVE")
+    if policy_id is None:
+        # Validation is told to ignore findings: it cannot see inside a guardrail
+        # condition, so it reports the guardrail forbid as overly restrictive.
+        policy_id = ctl.create_policy(policyEngineId=engine_id, name=name, definition=definition,
+                                      validationMode="IGNORE_ALL_FINDINGS", enforcementMode="ACTIVE")["policyId"]
+    _wait_in_force(ctl, engine_id, policy_id, name, statement)
+    log("policy", f"{name}: active")
+    return policy_id
+
+
 def deploy_policies(ctl, engine_id: str, gateway_arn: str) -> None:
-    existing = {p["name"]: p for p in r.paged(ctl.list_policies, "policies", policyEngineId=engine_id)}
+    """Put every policy in policies/ in force, forbids before permits.
+
+    If a forbid cannot be put in force, every permit is deleted before the error is raised,
+    so the Gateway falls back to Policy in AgentCore's default deny rather than allowing
+    calls that forbid was meant to stop. Policies whose .cedar file was removed are deleted
+    last, once their replacements are in force.
+    """
+    existing = {p["name"]: p["policyId"] for p in r.paged(ctl.list_policies, "policies", policyEngineId=engine_id)}
     statements = policy_statements(gateway_arn)
+    for name in policy_order(statements):
+        try:
+            existing[name] = _put_policy(ctl, engine_id, name, statements[name], existing.get(name))
+        except Exception:
+            if policy_effect(statements[name]) != "permit":
+                for other, policy_id in existing.items():
+                    if other in statements and policy_effect(statements[other]) == "permit":
+                        _delete_policy(ctl, engine_id, policy_id)
+                        log("policy", f"{other}: deleted, because {name} is not in force (the Gateway now denies every call)")
+            raise
     for name in sorted(set(existing) - set(statements)):
         # A .cedar file was removed: its policy must not stay in force.
-        ctl.delete_policy(policyEngineId=engine_id, policyId=existing[name]["policyId"])
-        ctl.get_waiter("policy_deleted").wait(policyEngineId=engine_id, policyId=existing[name]["policyId"])
+        _delete_policy(ctl, engine_id, existing[name])
         log("policy", f"{name}: deleted (no longer in policies/)")
-    for name in policy_order(statements):
-        statement = statements[name]
-        definition = {"policy": {"statement": statement}}
-        policy_id = existing[name]["policyId"] if name in existing else None
-        if policy_id is not None:
-            current = ctl.get_policy(policyEngineId=engine_id, policyId=policy_id)
-            if current.get("status") == "CREATE_FAILED":
-                # A policy that never became active cannot be updated into force: start again.
-                ctl.delete_policy(policyEngineId=engine_id, policyId=policy_id)
-                ctl.get_waiter("policy_deleted").wait(policyEngineId=engine_id, policyId=policy_id)
-                log("policy", f"{name}: deleted (creation had failed)")
-                policy_id = None
-            elif (current.get("status") == "ACTIVE" and current.get("enforcementMode") == "ACTIVE"
-                  and _statement(current) == statement):
-                log("policy", f"{name}: unchanged")
-                continue
-            else:
-                # A changed statement, a failed update, or enforcement left in log-only mode.
-                ctl.update_policy(policyEngineId=engine_id, policyId=policy_id, definition=definition,
-                                  validationMode="IGNORE_ALL_FINDINGS", enforcementMode="ACTIVE")
-        if policy_id is None:
-            # Validation is told to ignore findings: it cannot see inside a guardrail
-            # condition, so it reports the guardrail forbid as overly restrictive.
-            policy_id = ctl.create_policy(policyEngineId=engine_id, name=name, definition=definition,
-                                          validationMode="IGNORE_ALL_FINDINGS", enforcementMode="ACTIVE")["policyId"]
-        ctl.get_waiter("policy_active").wait(policyEngineId=engine_id, policyId=policy_id)
-        final = ctl.get_policy(policyEngineId=engine_id, policyId=policy_id)
-        if final.get("status") != "ACTIVE" or final.get("enforcementMode") != "ACTIVE":
-            raise RuntimeError(f"policy {name} is {final.get('status')} with enforcement {final.get('enforcementMode')}: "
-                               f"{final.get('statusReasons')}")
-        log("policy", f"{name}: active")
 
 
 def ensure_ecr(sess) -> str:
