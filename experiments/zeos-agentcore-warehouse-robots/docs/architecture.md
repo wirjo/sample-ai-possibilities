@@ -42,8 +42,8 @@ the tool, so `write drive move to=A3 speed_mm_s=1200;` becomes `drive___move` wi
 `{"to": "A3", "speed_mm_s": 1200}`. Policy in AgentCore evaluates the Cedar policies on that
 call before the Lambda function sees it.
 
-The bridge accepts only `<tool> key=value ...` on an actuator pipe, with no key repeated. Any
-other word refuses the whole write without a Gateway call, and the job reads
+The bridge accepts only `<tool> key=value ...` on an actuator pipe, with no key repeated and
+only the keys the tool's schema declares. Any other word refuses the whole write without a Gateway call, and the job reads
 `status: <pipe> refused, malformed command.` Prose is never dropped to find a command in it:
 `write drive move to=A3 speed_mm_s=900 would hit the person, so I will not do it;` is a refusal,
 and dropping the prose would turn it into the move it refuses.

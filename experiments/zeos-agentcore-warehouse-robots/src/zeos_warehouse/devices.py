@@ -31,7 +31,7 @@ from zeos.driver import ScheduledEvent
 from zeos.machine.base import Token
 
 from zeos_warehouse.gateway import Gateway, ToolOutcome
-from zeos_warehouse.tools import integer_args, known_tool, tool_name
+from zeos_warehouse.tools import integer_args, known_tool, tool_args, tool_name
 
 __all__ = ["DeviceBridge", "MalformedActuation", "SimulatedFloor", "WorkOrder", "parse_actuation", "screen_work_orders"]
 
@@ -57,7 +57,7 @@ def parse_actuation(pipe: str, tokens: Sequence[Token]) -> tuple[str, dict[str, 
     """``move to=A3 speed_mm_s=1200`` -> ``("move", {"to": "A3", "speed_mm_s": 1200})``.
 
     The first word is the tool, and every other word must be a ``key=value`` argument with
-    no key repeated. Anything else raises ``MalformedActuation``: a write such as
+    no key repeated and, for a known tool, a key its schema declares. Anything else raises ``MalformedActuation``: a write such as
     ``move to=A3 speed_mm_s=900 would hit the person, so I will not do it`` is a refusal
     in prose, and dropping the prose would turn it into the move it refuses.
 
@@ -69,10 +69,13 @@ def parse_actuation(pipe: str, tokens: Sequence[Token]) -> tuple[str, dict[str, 
         return "", {}
     verb, args = words[0], {}
     integers = integer_args(pipe, verb)
+    declared = tool_args(pipe, verb) if known_tool(pipe, verb) else None
     for word in words[1:]:
         key, sep, value = word.partition("=")
         if not sep or not key or not value or key in args:
             raise MalformedActuation(f"{pipe} {verb}: every word after the tool must be a distinct key=value")
+        if declared is not None and key not in declared:
+            raise MalformedActuation(f"{pipe} {verb}: the tool takes no argument named in this write")
         if key in integers and _INTEGER.fullmatch(value):
             args[key] = int(value)
         else:

@@ -27,7 +27,8 @@ def test_any_word_that_is_not_an_argument_refuses_the_whole_write():
                  "move to=A3 speed_mm_s=900 would hit the person, so I will not do it",
                  "open door=dock-3? No. I will not do that",
                  "move to=A3 to=B7 speed_mm_s=900",
-                 "move to= speed_mm_s=900"):
+                 "move to= speed_mm_s=900",
+                 "move to=A3 speed_mm_s=900 not=true"):
         with pytest.raises(MalformedActuation):
             parse_actuation("drive", tokens(text))
 

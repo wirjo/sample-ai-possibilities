@@ -71,6 +71,14 @@ def known_tool(target: str, verb: str) -> bool:
     return any(tool["name"] == verb for tool in TOOLS.get(target, ()))
 
 
+def tool_args(target: str, verb: str) -> frozenset[str]:
+    """Every argument the tool schema declares."""
+    for tool in TOOLS.get(target, ()):
+        if tool["name"] == verb:
+            return frozenset(tool["inputSchema"]["properties"])
+    return frozenset()
+
+
 def integer_args(target: str, verb: str) -> frozenset[str]:
     """Arguments the tool schema declares as integers, so a pipe payload can be typed."""
     for tool in TOOLS.get(target, ()):
