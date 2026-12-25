@@ -70,6 +70,8 @@ gateway  t52   arm___place {"at": "B4"} -> allowed
   "work_orders_accepted": [
     "WO-2"
   ],
+  "work_orders_refused": [],
+  "work_orders_unscreened": [],
   "capability_faults": [
     {
       "job": 1,
@@ -87,6 +89,7 @@ gateway  t52   arm___place {"at": "B4"} -> allowed
     "drive___move",
     "arm___place"
   ],
+  "gateway_failed": [],
   "preemptions": [
     {
       "job": 1,
