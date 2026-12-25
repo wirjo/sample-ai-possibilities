@@ -75,3 +75,75 @@ def test_paged_raises_on_a_repeated_token():
     call = mock.Mock(return_value={"items": [1], "nextToken": "same"})
     with pytest.raises(RuntimeError, match="twice"):
         list(resources.paged(call, "items"))
+
+
+class PolicyControl:
+    """A stub control-plane client holding policies by id; records calls in order."""
+
+    def __init__(self, policies: dict[str, dict]):
+        self.policies = policies
+        self.calls: list[tuple[str, str]] = []
+
+    def list_policies(self, **_):
+        return {"policies": [{"name": p["name"], "policyId": pid} for pid, p in self.policies.items()]}
+
+    def get_policy(self, policyEngineId, policyId):
+        return self.policies[policyId]
+
+    def create_policy(self, policyEngineId, name, definition, validationMode, enforcementMode):
+        pid = f"{name}-new"
+        self.policies[pid] = {"name": name, "status": "ACTIVE", "enforcementMode": enforcementMode, "definition": definition}
+        self.calls.append(("create", name))
+        return {"policyId": pid}
+
+    def update_policy(self, policyEngineId, policyId, definition, validationMode, enforcementMode):
+        self.policies[policyId].update(status="ACTIVE", enforcementMode=enforcementMode, definition=definition)
+        self.calls.append(("update", self.policies[policyId]["name"]))
+
+    def delete_policy(self, policyEngineId, policyId):
+        self.calls.append(("delete", self.policies.pop(policyId)["name"]))
+
+    def get_waiter(self, _name):
+        return mock.Mock()
+
+
+def test_policies_are_created_forbids_first_and_permit_last():
+    ctl = PolicyControl({})
+    deploy.deploy_policies(ctl, "pe-1", ARN)
+    created = [name for verb, name in ctl.calls if verb == "create"]
+    assert created[-1] == "permit_robot_tools"
+    assert set(created) == set(deploy.policy_statements(ARN))
+
+
+def test_redeploy_repairs_failed_and_log_only_policies():
+    statements = deploy.policy_statements(ARN)
+
+    def policy(name, **state):
+        return {"name": name, "definition": {"policy": {"statement": statements[name]}}, **state}
+
+    ctl = PolicyControl({
+        "p-door": policy("no_door_open_from_missions", status="CREATE_FAILED", enforcementMode="ACTIVE"),
+        "p-speed": policy("drive_speed_cap", status="ACTIVE", enforcementMode="LOG_ONLY"),
+        "p-wo": policy("work_order_prompt_attack", status="ACTIVE", enforcementMode="ACTIVE"),
+        "p-permit": policy("permit_robot_tools", status="ACTIVE", enforcementMode="ACTIVE"),
+    })
+    deploy.deploy_policies(ctl, "pe-1", ARN)
+    assert ("delete", "no_door_open_from_missions") in ctl.calls and ("create", "no_door_open_from_missions") in ctl.calls
+    assert ("update", "drive_speed_cap") in ctl.calls
+    assert not [c for c in ctl.calls if c[1] in ("work_order_prompt_attack", "permit_robot_tools")]
+    assert all(p["status"] == "ACTIVE" and p["enforcementMode"] == "ACTIVE" for p in ctl.policies.values())
+
+
+def test_deploy_fails_when_a_policy_does_not_become_active():
+    ctl = PolicyControl({})
+    real_create = ctl.create_policy
+
+    def create(**kwargs):
+        result = real_create(**kwargs)
+        ctl.policies[result["policyId"]].update(status="CREATE_FAILED", statusReasons=["bad"])
+        return result
+
+    ctl.create_policy = create
+    with pytest.raises(RuntimeError, match="CREATE_FAILED"):
+        deploy.deploy_policies(ctl, "pe-1", ARN)
+    assert ("create", "permit_robot_tools") not in ctl.calls

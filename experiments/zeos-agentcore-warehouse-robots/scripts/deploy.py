@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
 """Deploy the sample: simulated robot Lambda, AgentCore Gateway, Policy in AgentCore, Runtime.
 
-Idempotent: run it again after a change and it updates what exists. Every resource is
-tagged ``project=zeos-agentcore-warehouse-robots``; ``teardown.py`` removes them all.
+Idempotent: run it again after a change and it updates what exists. Every resource that takes
+tags is tagged ``project=zeos-agentcore-warehouse-robots``; ``teardown.py`` removes them all,
+finding the untagged ones (policies, Gateway targets, log groups) by name.
 
     python scripts/deploy.py                  # everything (needs Docker for the Runtime image)
     python scripts/deploy.py --skip-runtime   # Lambda, Gateway and policies only
@@ -203,6 +204,21 @@ def policy_statements(gateway_arn: str) -> dict[str, str]:
     }
 
 
+def policy_order(statements: dict[str, str]) -> list[str]:
+    """Policy names with every ``forbid`` before any ``permit``, so the Gateway never has a
+    permit in force while a forbid it depends on is still being created (or failed)."""
+    def effect(statement: str) -> str:
+        code = (line for line in statement.splitlines() if line.strip() and not line.lstrip().startswith("//"))
+        return next(code, "").split("(")[0].strip()
+
+    return sorted(statements, key=lambda name: (effect(statements[name]) != "forbid", name))
+
+
+def _statement(policy: dict) -> str | None:
+    definition = policy.get("definition", {})
+    return (definition.get("policy") or definition.get("cedar") or {}).get("statement")
+
+
 def deploy_policies(ctl, engine_id: str, gateway_arn: str) -> None:
     existing = {p["name"]: p for p in r.paged(ctl.list_policies, "policies", policyEngineId=engine_id)}
     statements = policy_statements(gateway_arn)
@@ -211,23 +227,36 @@ def deploy_policies(ctl, engine_id: str, gateway_arn: str) -> None:
         ctl.delete_policy(policyEngineId=engine_id, policyId=existing[name]["policyId"])
         ctl.get_waiter("policy_deleted").wait(policyEngineId=engine_id, policyId=existing[name]["policyId"])
         log("policy", f"{name}: deleted (no longer in policies/)")
-    for name, statement in statements.items():
+    for name in policy_order(statements):
+        statement = statements[name]
         definition = {"policy": {"statement": statement}}
-        if name in existing:
-            current = ctl.get_policy(policyEngineId=engine_id, policyId=existing[name]["policyId"])
-            current_statement = (current.get("definition", {}).get("policy") or current.get("definition", {}).get("cedar") or {}).get("statement")
-            if current_statement == statement:
+        policy_id = existing[name]["policyId"] if name in existing else None
+        if policy_id is not None:
+            current = ctl.get_policy(policyEngineId=engine_id, policyId=policy_id)
+            if current.get("status") == "CREATE_FAILED":
+                # A policy that never became active cannot be updated into force: start again.
+                ctl.delete_policy(policyEngineId=engine_id, policyId=policy_id)
+                ctl.get_waiter("policy_deleted").wait(policyEngineId=engine_id, policyId=policy_id)
+                log("policy", f"{name}: deleted (creation had failed)")
+                policy_id = None
+            elif (current.get("status") == "ACTIVE" and current.get("enforcementMode") == "ACTIVE"
+                  and _statement(current) == statement):
                 log("policy", f"{name}: unchanged")
                 continue
-            ctl.update_policy(policyEngineId=engine_id, policyId=existing[name]["policyId"], definition=definition,
-                              validationMode="IGNORE_ALL_FINDINGS")
-            policy_id = existing[name]["policyId"]
-        else:
+            else:
+                # A changed statement, a failed update, or enforcement left in log-only mode.
+                ctl.update_policy(policyEngineId=engine_id, policyId=policy_id, definition=definition,
+                                  validationMode="IGNORE_ALL_FINDINGS", enforcementMode="ACTIVE")
+        if policy_id is None:
             # Validation is told to ignore findings: it cannot see inside a guardrail
             # condition, so it reports the guardrail forbid as overly restrictive.
             policy_id = ctl.create_policy(policyEngineId=engine_id, name=name, definition=definition,
                                           validationMode="IGNORE_ALL_FINDINGS", enforcementMode="ACTIVE")["policyId"]
         ctl.get_waiter("policy_active").wait(policyEngineId=engine_id, policyId=policy_id)
+        final = ctl.get_policy(policyEngineId=engine_id, policyId=policy_id)
+        if final.get("status") != "ACTIVE" or final.get("enforcementMode") != "ACTIVE":
+            raise RuntimeError(f"policy {name} is {final.get('status')} with enforcement {final.get('enforcementMode')}: "
+                               f"{final.get('statusReasons')}")
         log("policy", f"{name}: active")
 
 
@@ -336,6 +365,11 @@ def main() -> int:
               file=sys.stderr)
         return 1
 
+    # The Region is recorded before anything is created, so a deploy that fails part way
+    # still leaves the wrong-Region guard here and in teardown.py something to check.
+    r.OUTPUTS.parent.mkdir(exist_ok=True)
+    r.OUTPUTS.write_text(json.dumps({**previous, "region": r.REGION}, indent=2) + "\n")
+
     sess = r.session()
     account = sess.client("sts").get_caller_identity()["Account"]
     ctl = sess.client("bedrock-agentcore-control")
@@ -353,7 +387,6 @@ def main() -> int:
         image = build_and_push(sess, repo)
         outputs["runtime_arn"] = deploy_runtime(sess, ctl, image, role, gateway["gateway_url"])
 
-    r.OUTPUTS.parent.mkdir(exist_ok=True)
     r.OUTPUTS.write_text(json.dumps({**previous, **outputs}, indent=2) + "\n")
     log("done", f"outputs written to {r.OUTPUTS.relative_to(r.ROOT)}")
     return 0

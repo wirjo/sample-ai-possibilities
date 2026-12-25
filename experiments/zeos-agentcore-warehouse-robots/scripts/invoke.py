@@ -15,6 +15,8 @@ import secrets
 import sys
 from pathlib import Path
 
+from botocore.config import Config
+
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "src"))
 
@@ -40,7 +42,10 @@ def main() -> int:
         payload["model"] = args.model
     # One Runtime session per mission. Session ids must be at least 33 characters.
     session_id = f"mission-{secrets.token_hex(16)}"
-    response = r.session().client("bedrock-agentcore").invoke_agent_runtime(
+    # A live mission can outlast boto3's default 60 s read timeout, and a retried invoke
+    # would run the mission, and its actuations, a second time. So: a long timeout, no retries.
+    config = Config(read_timeout=900, retries={"total_max_attempts": 1})
+    response = r.session().client("bedrock-agentcore", config=config).invoke_agent_runtime(
         agentRuntimeArn=outputs["runtime_arn"], runtimeSessionId=session_id, payload=json.dumps(payload),
         qualifier="DEFAULT",
     )
