@@ -6,6 +6,7 @@ import re
 from unittest import mock
 
 import pytest
+from botocore.exceptions import ClientError
 
 import deploy
 import resources
@@ -88,6 +89,8 @@ class PolicyControl:
         return {"policies": [{"name": p["name"], "policyId": pid} for pid, p in self.policies.items()]}
 
     def get_policy(self, policyEngineId, policyId):
+        if policyId not in self.policies:
+            raise ClientError({"Error": {"Code": "ResourceNotFoundException", "Message": "gone"}}, "GetPolicy")
         return self.policies[policyId]
 
     def create_policy(self, policyEngineId, name, definition, validationMode, enforcementMode):
@@ -205,3 +208,83 @@ def test_a_removed_policy_is_deleted_only_after_the_others_are_in_force():
 def test_policy_effect_skips_comments_and_annotations():
     assert deploy.policy_effect('// note\n@id("x")\nforbid (\n  principal,') == "forbid"
     assert deploy.policy_order({"b": "permit (principal, action, resource);", "a": '@id("a")\nforbid (principal, action, resource);'}) == ["a", "b"]
+
+
+def _policy(name, statement, **state):
+    return {"name": name, "definition": {"policy": {"statement": statement}}, "status": "ACTIVE",
+            "enforcementMode": "ACTIVE", **state}
+
+
+def _failing_updates(ctl):
+    real_update = ctl.update_policy
+
+    def update(**kwargs):
+        real_update(**kwargs)
+        ctl.policies[kwargs["policyId"]]["status"] = "UPDATE_FAILED"
+
+    ctl.update_policy = update
+
+
+def test_a_renamed_permit_is_withdrawn_when_a_forbid_fails():
+    ctl = PolicyControl({
+        "p-old": _policy("old_permit", "permit (principal, action, resource);"),
+        "p-door": _policy("no_door_open_from_missions", "old"),
+    })
+    _failing_updates(ctl)
+    with pytest.raises(RuntimeError, match="UPDATE_FAILED"):
+        deploy.deploy_policies(ctl, "pe-1", ARN)
+    assert ("delete", "old_permit") in ctl.calls
+
+
+def test_a_permit_that_cannot_be_deleted_is_reported_and_the_rest_are_still_tried(capsys):
+    ctl = PolicyControl({
+        "p-a": _policy("permit_a", "permit (principal, action, resource);"),
+        "p-b": _policy("permit_b", "permit (principal, action, resource);"),
+        "p-door": _policy("no_door_open_from_missions", "old"),
+    })
+    _failing_updates(ctl)
+    real_delete = ctl.delete_policy
+
+    def delete(policyEngineId, policyId):
+        if policyId == "p-a":
+            raise ClientError({"Error": {"Code": "ConflictException", "Message": "busy"}}, "DeletePolicy")
+        real_delete(policyEngineId, policyId)
+
+    ctl.delete_policy = delete
+    with pytest.raises(RuntimeError, match="UPDATE_FAILED"):  # the forbid's error, not the deletion's
+        deploy.deploy_policies(ctl, "pe-1", ARN)
+    assert ("delete", "permit_b") in ctl.calls
+    assert "PERMIT MAY STILL BE IN FORCE: permit_a" in capsys.readouterr().out
+
+
+def test_an_interrupt_while_a_forbid_waits_withdraws_the_permit():
+    statements = deploy.policy_statements(ARN)
+    ctl = PolicyControl({
+        "p-permit": _policy("permit_robot_tools", statements["permit_robot_tools"]),
+        "p-door": _policy("no_door_open_from_missions", "old"),
+    })
+    with mock.patch.object(deploy, "_wait_in_force", side_effect=KeyboardInterrupt):
+        with pytest.raises(KeyboardInterrupt):
+            deploy.deploy_policies(ctl, "pe-1", ARN)
+    assert ("delete", "permit_robot_tools") in ctl.calls
+
+
+def test_a_policy_left_deleting_is_recreated_once_it_is_gone():
+    statements = deploy.policy_statements(ARN)
+    ctl = PolicyControl({"p-door": _policy("no_door_open_from_missions", statements["no_door_open_from_missions"],
+                                           status="DELETING")})
+    real_get = ctl.get_policy
+    reads = {"n": 0}
+
+    def get(policyEngineId, policyId):
+        if policyId == "p-door":
+            reads["n"] += 1
+            if reads["n"] == 2:
+                ctl.policies.pop("p-door")
+        return real_get(policyEngineId, policyId)
+
+    ctl.get_policy = get
+    with mock.patch.object(resources.time, "sleep"):
+        deploy.deploy_policies(ctl, "pe-1", ARN)
+    assert ("create", "no_door_open_from_missions") in ctl.calls
+    assert ("create", "permit_robot_tools") in ctl.calls

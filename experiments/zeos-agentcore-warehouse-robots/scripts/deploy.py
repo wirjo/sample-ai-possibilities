@@ -227,11 +227,18 @@ SETTLING = ("CREATING", "UPDATING", "DELETING")
 
 
 def _settle(ctl, engine_id: str, policy_id: str) -> dict:
-    """Wait out a create, update or delete left running (for example by an interrupted deploy)."""
+    """Wait out a create, update or delete left running (for example by an interrupted
+    deploy). A policy whose deletion finished comes back as ``{"status": "GONE"}``."""
     state: dict = {}
 
     def settled() -> bool:
-        state.update(ctl.get_policy(policyEngineId=engine_id, policyId=policy_id))
+        try:
+            state.update(ctl.get_policy(policyEngineId=engine_id, policyId=policy_id))
+        except ClientError as exc:
+            if exc.response["Error"]["Code"] != "ResourceNotFoundException":
+                raise
+            state.clear()
+            state["status"] = "GONE"
         return state.get("status") not in SETTLING
 
     r.wait_for(settled, f"policy {policy_id} to settle", delay=2.0)
@@ -263,7 +270,9 @@ def _put_policy(ctl, engine_id: str, name: str, statement: str, policy_id: str |
     definition = {"policy": {"statement": statement}}
     if policy_id is not None:
         current = _settle(ctl, engine_id, policy_id)
-        if current.get("status") in ("CREATE_FAILED", "DELETE_FAILED"):
+        if current.get("status") == "GONE":
+            policy_id = None
+        elif current.get("status") in ("CREATE_FAILED", "DELETE_FAILED"):
             # A policy that never became active cannot be updated into force: start again.
             _delete_policy(ctl, engine_id, policy_id)
             log("policy", f"{name}: deleted ({current.get('status')})")
@@ -286,25 +295,38 @@ def _put_policy(ctl, engine_id: str, name: str, statement: str, policy_id: str |
     return policy_id
 
 
+def _withdraw_permits(ctl, engine_id: str, existing: dict[str, str], failed: str) -> None:
+    """Delete every permit in the engine, judged by its live statement so a permit whose
+    .cedar file was renamed or removed is caught too. Each deletion is tried on its own,
+    and any permit that may still be in force is reported loudly."""
+    for name, policy_id in existing.items():
+        try:
+            current = _settle(ctl, engine_id, policy_id)
+            if current.get("status") == "GONE" or policy_effect(_statement(current) or "") != "permit":
+                continue
+            _delete_policy(ctl, engine_id, policy_id)
+            log("policy", f"{name}: deleted, because {failed} is not in force (the Gateway now denies every call)")
+        except BaseException as exc:  # noqa: BLE001 - keep withdrawing the others, then report
+            log("policy", f"PERMIT MAY STILL BE IN FORCE: {name} ({exc!r}); delete it by hand")
+
+
 def deploy_policies(ctl, engine_id: str, gateway_arn: str) -> None:
     """Put every policy in policies/ in force, forbids before permits.
 
-    If a forbid cannot be put in force, every permit is deleted before the error is raised,
-    so the Gateway falls back to Policy in AgentCore's default deny rather than allowing
-    calls that forbid was meant to stop. Policies whose .cedar file was removed are deleted
-    last, once their replacements are in force.
+    If a forbid cannot be put in force, for any reason including an interrupt, every
+    permit in the engine is deleted before the error is re-raised, so the Gateway falls
+    back to Policy in AgentCore's default deny rather than allowing calls that forbid was
+    meant to stop. A permit that cannot be deleted is reported by name. Policies whose
+    .cedar file was removed are deleted last, once their replacements are in force.
     """
     existing = {p["name"]: p["policyId"] for p in r.paged(ctl.list_policies, "policies", policyEngineId=engine_id)}
     statements = policy_statements(gateway_arn)
     for name in policy_order(statements):
         try:
             existing[name] = _put_policy(ctl, engine_id, name, statements[name], existing.get(name))
-        except Exception:
+        except BaseException:
             if policy_effect(statements[name]) != "permit":
-                for other, policy_id in existing.items():
-                    if other in statements and policy_effect(statements[other]) == "permit":
-                        _delete_policy(ctl, engine_id, policy_id)
-                        log("policy", f"{other}: deleted, because {name} is not in force (the Gateway now denies every call)")
+                _withdraw_permits(ctl, engine_id, existing, name)
             raise
     for name in sorted(set(existing) - set(statements)):
         # A .cedar file was removed: its policy must not stay in force.
