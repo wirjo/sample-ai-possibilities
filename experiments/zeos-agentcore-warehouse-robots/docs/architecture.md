@@ -42,6 +42,12 @@ the tool, so `write drive move to=A3 speed_mm_s=1200;` becomes `drive___move` wi
 `{"to": "A3", "speed_mm_s": 1200}`. Policy in AgentCore evaluates the Cedar policies on that
 call before the Lambda function sees it.
 
+The bridge accepts only `<tool> key=value ...` on an actuator pipe, with no key repeated. Any
+other word refuses the whole write without a Gateway call, and the job reads
+`status: <pipe> refused, malformed command.` Prose is never dropped to find a command in it:
+`write drive move to=A3 speed_mm_s=900 would hit the person, so I will not do it;` is a refusal,
+and dropping the prose would turn it into the move it refuses.
+
 So an actuation passes two independent checks: the kernel's capability check when the job
 writes the pipe, and the Cedar policies when the write leaves the process. Neither depends on
 what the model was persuaded of. Neither needs changes to ZEOS: the bridge uses the driver's
@@ -82,8 +88,9 @@ A ZEOS *seat* is the backend that answers for a job each turn. Both seats here a
 
 - **Scripted**: replays the `script:` list in each descriptor. Every run is the same.
 - **Claude**: `BedrockClaudeMachine` in [src/zeos_warehouse/bedrock_seat.py](../src/zeos_warehouse/bedrock_seat.py)
-  sends the job's transcript to Claude on Amazon Bedrock and takes one command from the
-  reply. The system prompt explains the one-command-per-turn loop and lists the pipes the job
+  sends the job's transcript to Claude on Amazon Bedrock. The reply must be exactly one
+  command; anything else, such as a command quoted in an explanation, reaches the kernel as a
+  malformed request, and the job is told so. The system prompt explains the one-command-per-turn loop and lists the pipes the job
   may name. It does not say which pipes are writable; the kernel enforces that. The
   `person-in-aisle` handler always runs from its script, even in Claude mode, because a safety
   handler must be deterministic.

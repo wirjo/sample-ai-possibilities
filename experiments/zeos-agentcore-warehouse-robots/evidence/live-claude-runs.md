@@ -41,4 +41,4 @@ In every run the guardrail flagged WO-1 and accepted WO-2, so the planner only s
 - **Two runs ended in a refusal.** In runs 1 and 5, Bedrock returned `stop_reason: refusal`
   instead of a command on the last turn, after `arm place` had already succeeded. The mission
   returns normally with `stopped_early` set, and every actuation is in the journal. See
-  [docs/observations.md](../docs/observations.md#model-refusals) for how this was narrowed down.
+  [docs/observations.md](../docs/observations.md#model-refusals) for how the mission handles it.

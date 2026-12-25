@@ -58,8 +58,8 @@ command. Both times this happened on the last turn, after the tote had been plac
 raises `SeatError`, and the mission returns its journal with `stopped_early` set, instead of
 the Runtime returning an error.
 
-Two things in the planner's context are worth keeping out of a case like this one, because
-they made refusals more likely in earlier, unrecorded runs:
+The case keeps two things simple in the planner's context, and if you change it, they are
+worth watching when refusals change:
 
 - **Frame-like text in the goal.** ZEOS escapes frame-like text that comes from a descriptor,
   so a goal that quotes the kernel's `<RESUME>` frame shows the model `&lt;RESUME&gt;`. The
